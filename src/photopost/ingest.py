@@ -7,12 +7,12 @@ import hashlib
 import os
 import unicodedata
 from collections import Counter
-from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
 from photopost.store import Photo, Run, Store
+from photopost.terminal import count_photos, say, shortened
 
 # Subfolders that hold originals, compared in lower case. Everything else, such as
 # finals, keepers and culled, holds copies that must not count as new photos.
@@ -20,7 +20,6 @@ PHOTO_SUBFOLDERS = frozenset({"nefs", "jpgs"})
 
 HASH_THREADS = 4
 PROGRESS_INTERVAL = 250  # photos
-MAX_LISTED = 10  # names shown per message, so a bad folder can't flood the terminal
 
 
 class IngestError(Exception):
@@ -48,7 +47,7 @@ def ingest_photos(store: Store, run: Run) -> None:
     hashed = _hash_shots(shots, warnings)
     if not hashed:
         raise IngestError(
-            "\n  ".join(["None of the photos can be read:", *_shortened(warnings)])
+            "\n  ".join(["None of the photos can be read:", *shortened(warnings)])
         )
     unique = _without_copies(hashed, warnings)
     removed = store.set_run_photos(
@@ -59,14 +58,14 @@ def ingest_photos(store: Store, run: Run) -> None:
         ],
     )
 
-    _say(_summary(list(unique.values())))
+    say(_summary(list(unique.values())))
     if removed:
-        _say(
-            f"No longer in this run: {_count(removed)}. Any decisions are kept and "
+        say(
+            f"No longer in this run: {count_photos(removed)}. Any decisions are kept and "
             "apply again if the photos come back."
         )
-    for warning in _shortened(warnings):
-        _say(f"Warning: {warning}")
+    for warning in shortened(warnings):
+        say(f"Warning: {warning}")
 
 
 def find_shots(folder: Path) -> list[Shot]:
@@ -84,7 +83,7 @@ def find_shots(folder: Path) -> list[Shot]:
             "Some files have the same name, so it isn't clear which belong together. "
             "Rename or move one of each:"
         )
-        raise IngestError("\n  ".join([problem, *_shortened(names)]))
+        raise IngestError("\n  ".join([problem, *shortened(names)]))
     if not found:
         raise IngestError(
             f"There are no .NEF or .JPG files in {folder} "
@@ -148,7 +147,7 @@ def _hash_shots(shots: list[Shot], warnings: list[str]) -> list[tuple[str, Shot]
             if content_hash:
                 hashed.append((content_hash, shot))
             if done % PROGRESS_INTERVAL == 0 and done < len(shots):
-                _say(f"Read {done:,} of {_count(len(shots))}")
+                say(f"Read {done:,} of {count_photos(len(shots))}")
     finally:
         pool.shutdown(cancel_futures=True)  # so that Ctrl-C stops promptly
     return hashed
@@ -200,24 +199,10 @@ def _without_copies(
 def _summary(shots: list[Shot]) -> str:
     kinds = Counter(shot.kind for shot in shots)
     if len(kinds) == 1:
-        return f"{_count(len(shots))} ({shots[0].kind})"
+        return f"{count_photos(len(shots))} ({shots[0].kind})"
     parts = ", ".join(f"{count:,} {kind}" for kind, count in kinds.most_common())
-    return f"{_count(len(shots))}: {parts}"
+    return f"{count_photos(len(shots))}: {parts}"
 
 
 def _unreadable(path: Path, error: OSError) -> str:
     return f"{path.name} can't be read, so it was skipped: {error.strerror or error}"
-
-
-def _count(photos: int) -> str:
-    return f"{photos:,} photo{'' if photos == 1 else 's'}"
-
-
-def _shortened(lines: Sequence[str]) -> list[str]:
-    if len(lines) <= MAX_LISTED:
-        return list(lines)
-    return [*lines[:MAX_LISTED], f"… and {len(lines) - MAX_LISTED:,} more"]
-
-
-def _say(text: str) -> None:
-    print(f"      {text}", flush=True)

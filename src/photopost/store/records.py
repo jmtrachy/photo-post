@@ -43,6 +43,8 @@ class Photo:
 
 @dataclass(frozen=True, kw_only=True)
 class Exif:
+    """Camera data. Width and height are as stored, before applying orientation."""
+
     shutter_seconds: float | None = None
     aperture: float | None = None
     iso: int | None = None

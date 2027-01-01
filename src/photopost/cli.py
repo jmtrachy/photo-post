@@ -10,6 +10,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from photopost.config import ConfigError, Settings, load_settings
+from photopost.exif import ExifError, check_exiftool, read_camera_data
 from photopost.ingest import IngestError, ingest_photos
 from photopost.store import Run, Store, StoreError
 
@@ -32,6 +33,7 @@ def _not_built_yet(store: Store, run: Run) -> None:
 STEPS: tuple[tuple[str, Step], ...] = (
     ("Setup questions", _not_built_yet),
     ("Ingest photos", ingest_photos),
+    ("Read camera data", read_camera_data),
     ("Analyze photos", _not_built_yet),
     ("Review", _not_built_yet),
 )
@@ -42,7 +44,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = _parser().parse_args(arguments)
     try:
         run_folder(options.folder, load_settings(), STEPS)
-    except (CommandError, ConfigError, IngestError, StoreError) as error:
+    except (CommandError, ConfigError, ExifError, IngestError, StoreError) as error:
         print(f"photopost: {error}", file=sys.stderr)
         return 1
     except sqlite3.OperationalError as error:  # locked by another program, disk full
@@ -58,6 +60,7 @@ def run_folder(
     folder: Path, settings: Settings, steps: Sequence[tuple[str, Step]]
 ) -> None:
     """Start or resume the run on a game folder and take it through every step."""
+    check_exiftool()
     game_folder = real_path(folder)
     with Store(settings.data_dir / DATABASE_NAME) as store:
         run = _start_or_resume(store, game_folder)

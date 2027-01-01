@@ -14,6 +14,12 @@ uv sync
 
 This creates `.venv` with the project and its development tools installed.
 
+Also install [`exiftool`](https://exiftool.org), which reads the camera data. It isn't a Python package, so `uv` can't install it:
+
+```bash
+brew install exiftool
+```
+
 ## Usage
 
 ```bash
@@ -22,7 +28,7 @@ uv run photopost run <folder>
 
 This starts a run on a folder of game photos. Run it again on the same folder to resume: it asks first, and Enter means yes. Answering `n` starts a new run on the folder instead.
 
-It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` subfolders, and ignores any other subfolder. Files with the same name are one photo, and a photo can have just one of the two. Your photo files are only read, never changed.
+It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` subfolders, and ignores any other subfolder. Files with the same name are one photo, and a photo can have just one of the two. It then reads each photo's camera data, such as the capture time and shutter speed. Your photo files are only read, never changed.
 
 The setup questions, analysis and review aren't built yet.
 

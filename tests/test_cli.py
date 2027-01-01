@@ -71,11 +71,12 @@ def test_first_run_is_created_and_logs_each_step(home, game, answer, capsys):
     output = capsys.readouterr().out
     assert "Started run 1" in output
     for line in (
-        "[1/4] Setup questions",
-        "[2/4] Ingest photos",
+        "[1/5] Setup questions",
+        "[2/5] Ingest photos",
         "1 photo (JPG only)",
-        "[3/4] Analyze photos",
-        "[4/4] Review",
+        "[3/5] Read camera data",
+        "[4/5] Analyze photos",
+        "[5/5] Review",
     ):
         assert line in output
 
@@ -171,6 +172,15 @@ def test_file_instead_of_a_folder(tmp_path, capsys):
     file.touch()
     assert cli.main(["run", str(file)]) == 1
     assert "is a file, not a folder" in capsys.readouterr().err
+
+
+def test_missing_exiftool_is_reported_before_anything_starts(
+    home, game, monkeypatch, capsys
+):
+    monkeypatch.setenv("PATH", "")
+    assert cli.main(["run", str(game)]) == 1
+    assert "brew install exiftool" in capsys.readouterr().err
+    assert list(home.iterdir()) == []
 
 
 def test_invalid_settings_are_reported(home, game, capsys):
