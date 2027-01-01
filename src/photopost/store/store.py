@@ -118,7 +118,8 @@ class Store:
     def save_photo(self, run_id: int, photo: Photo) -> None:
         """Register a photo in a run, or update where its files are.
 
-        A missing capture time doesn't erase one that's already known.
+        A missing path or capture time doesn't erase one that's already known, so
+        a recorded path may be to a file that no longer exists.
         """
         captured_at = None
         if photo.captured_at is not None:
@@ -132,7 +133,8 @@ class Store:
                 "(content_hash, jpg_path, nef_path, captured_at, created_at) "
                 "VALUES (?, ?, ?, ?, ?) "
                 "ON CONFLICT (content_hash) DO UPDATE SET "
-                "jpg_path = excluded.jpg_path, nef_path = excluded.nef_path, "
+                "jpg_path = COALESCE(excluded.jpg_path, jpg_path), "
+                "nef_path = COALESCE(excluded.nef_path, nef_path), "
                 "captured_at = COALESCE(excluded.captured_at, captured_at)",
                 (
                     photo.content_hash,

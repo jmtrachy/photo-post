@@ -152,6 +152,16 @@ def test_saving_a_photo_again_updates_its_paths(store, run):
     ]
 
 
+def test_saving_a_photo_without_its_nef_keeps_the_known_path(store, run):
+    other = store.create_run(Path("/games/jpg_only_copy"), {})
+    store.save_photo(run.id, make_photo("a", nef_path=GAME / "a.NEF"))
+    store.save_photo(other.id, make_photo("a"))
+    assert store.get_photo("a").nef_path == GAME / "a.NEF"
+
+    store.save_photo(run.id, Photo(content_hash="a", nef_path=Path("/moved/a.NEF")))
+    assert store.get_photo("a") == make_photo("a", nef_path=Path("/moved/a.NEF"))
+
+
 def test_photos_are_listed_per_run_in_shooting_order(store, run):
     other = store.create_run(Path("/games/other"), {})
     noon = datetime(2026, 9, 5, 12)
@@ -451,6 +461,22 @@ def test_schema_blocks_turning_an_auto_decision_into_a_human_one(
     store.save_auto_decision(photo, run.id, Decision.KEEP, rules_version="1")
     with pytest.raises(sqlite3.IntegrityError, match="append-only"):
         raw.execute("UPDATE human_decisions SET source = 'human'")
+
+
+def test_schema_blocks_an_auto_decision_from_replacing_a_human_one(
+    store, run, photo, raw
+):
+    store.add_human_decision(photo, run.id, Decision.KEEP)
+    store.save_photo(run.id, make_photo("b"))
+    store.save_auto_decision("b", run.id, Decision.CULL, rules_version="1")
+
+    with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        raw.execute(
+            "UPDATE OR REPLACE human_decisions SET id = "
+            "(SELECT id FROM human_decisions WHERE source = 'human') "
+            "WHERE source = 'auto'"
+        )
+    assert store.get_decision(photo).decision is Decision.KEEP
 
 
 # Metric corrections

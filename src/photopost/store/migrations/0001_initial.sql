@@ -119,8 +119,10 @@ CREATE INDEX human_decisions_photo ON human_decisions (photo_hash, source, id);
 CREATE UNIQUE INDEX human_decisions_one_auto ON human_decisions (photo_hash)
 WHERE source = 'auto';
 
+-- Changing an id is blocked too, because UPDATE OR REPLACE could use it to push
+-- out a human row without firing the delete trigger.
 CREATE TRIGGER human_decisions_no_update BEFORE UPDATE ON human_decisions
-WHEN OLD.source = 'human' OR NEW.source = 'human'
+WHEN OLD.source = 'human' OR NEW.source = 'human' OR NEW.id <> OLD.id
 BEGIN
     SELECT RAISE(ABORT, 'human decisions are append-only');
 END;
