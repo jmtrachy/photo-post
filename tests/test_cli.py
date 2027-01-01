@@ -1,5 +1,4 @@
 import sqlite3
-import sys
 from importlib.metadata import entry_points, version
 
 import pytest
@@ -26,16 +25,10 @@ def game(tmp_path):
     return folder
 
 
-@pytest.fixture
-def answer(monkeypatch):
-    """Set what is typed at the prompts. Any prompt beyond that is a failure."""
-
-    def set_answers(*answers):
-        remaining = iter(answers)
-        monkeypatch.setattr("builtins.input", lambda _: next(remaining))
-
-    set_answers()
-    return set_answers
+@pytest.fixture(autouse=True)
+def no_questions(monkeypatch):
+    """Fail if anything is asked."""
+    monkeypatch.setattr("builtins.input", lambda _: pytest.fail("asked a question"))
 
 
 def saved_runs(home):
@@ -64,62 +57,48 @@ def test_a_command_is_required(capsys):
     assert "usage: photopost" in capsys.readouterr().err
 
 
-def test_first_run_is_created_and_logs_each_step(home, game, answer, capsys):
+def test_first_run_is_created_and_logs_each_step(home, game, capsys):
     assert cli.main(["run", str(game)]) == 0
 
     assert saved_runs(home) == [(1, str(game.resolve()))]
     output = capsys.readouterr().out
-    assert "Started run 1" in output
+    assert f"Started {game.resolve()}" in output
     for line in (
-        "[1/4] Setup questions",
-        "[2/4] Ingest photos",
+        "[1/5] Setup questions",
+        "[2/5] Ingest photos",
         "1 photo (JPG only)",
-        "[3/4] Analyze photos",
-        "[4/4] Review",
+        "[3/5] Read camera data",
+        "[4/5] Analyze photos",
+        "[5/5] Review",
     ):
         assert line in output
 
 
-@pytest.mark.parametrize("reply", ["", "y", " YES "])
-def test_second_run_resumes_the_first(home, game, answer, capsys, reply):
+def test_second_run_continues_the_first(home, game, capsys):
     cli.main(["run", str(game)])
-    answer(reply)
+    capsys.readouterr()
     assert cli.main(["run", str(game)]) == 0
 
     assert len(saved_runs(home)) == 1
-    assert "Resuming run 1." in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert f"Continuing {game.resolve()}" in output
+    assert "[5/5] Review" in output
 
 
-def test_resumes_when_there_is_no_one_to_ask(home, game, monkeypatch):
-    def no_terminal(_):
-        raise EOFError
-
-    monkeypatch.setattr("builtins.input", no_terminal)
+def test_latest_run_is_used_if_a_folder_already_has_several(home, game):
+    """Earlier versions could create more than one."""
+    with Store(home / "photopost" / "data" / "photopost.db") as store:
+        store.create_run(game.resolve(), {})
+        latest = store.create_run(game.resolve(), {})
     cli.main(["run", str(game)])
-    assert cli.main(["run", str(game)]) == 0
-    assert len(saved_runs(home)) == 1
 
-
-def test_resumes_when_input_is_closed(home, game, monkeypatch):
-    monkeypatch.setattr(sys, "stdin", None)
-    cli.main(["run", str(game)])
-    assert cli.main(["run", str(game)]) == 0
-    assert len(saved_runs(home)) == 1
-
-
-def test_declining_to_resume_starts_a_new_run(home, game, answer):
-    cli.main(["run", str(game)])
-    answer("what?", "n")
-    cli.main(["run", str(game)])
-    assert [run_id for run_id, _ in saved_runs(home)] == [1, 2]
-
-    answer("y")
-    cli.main(["run", str(game)])
     assert len(saved_runs(home)) == 2
+    with Store(home / "photopost" / "data" / "photopost.db") as store:
+        assert len(store.list_photos(latest.id)) == 1
 
 
 def test_same_folder_typed_differently_is_the_same_run(
-    home, game, tmp_path, answer, monkeypatch
+    home, game, tmp_path, monkeypatch
 ):
     link = tmp_path / "link"
     link.symlink_to(game)
@@ -129,13 +108,12 @@ def test_same_folder_typed_differently_is_the_same_run(
     if other_case.exists():  # not on a case-sensitive volume
         typed.append(str(other_case))
 
-    answer(*["y"] * (len(typed) - 1))
     for folder in typed:
         assert cli.main(["run", folder]) == 0
     assert len(saved_runs(home)) == 1
 
 
-def test_different_folders_get_their_own_runs(home, game, tmp_path, answer):
+def test_different_folders_get_their_own_runs(home, game, tmp_path):
     other = tmp_path / "Game Two"
     other.mkdir()
     (other / "DSC_0001.JPG").write_bytes(b"other photo")
@@ -173,6 +151,15 @@ def test_file_instead_of_a_folder(tmp_path, capsys):
     assert "is a file, not a folder" in capsys.readouterr().err
 
 
+def test_missing_exiftool_is_reported_before_anything_starts(
+    home, game, monkeypatch, capsys
+):
+    monkeypatch.setenv("PATH", "")
+    assert cli.main(["run", str(game)]) == 1
+    assert "brew install exiftool" in capsys.readouterr().err
+    assert list(home.iterdir()) == []
+
+
 def test_invalid_settings_are_reported(home, game, capsys):
     (home / "photopost").mkdir()
     (home / "photopost" / "config.toml").write_text("nonsense = 1")
@@ -197,13 +184,13 @@ def test_locked_database_is_reported(home, game, monkeypatch, capsys):
     assert "database is locked" in capsys.readouterr().err
 
 
-def test_database_is_kept_in_the_data_dir_setting(tmp_path, game, answer):
+def test_database_is_kept_in_the_data_dir_setting(tmp_path, game):
     data_dir = tmp_path / "elsewhere"
     cli.run_folder(game, Settings(data_dir=data_dir), cli.STEPS)
     assert (data_dir / "photopost.db").is_file()
 
 
-def test_steps_run_in_order_and_see_config_changes(tmp_path, game, answer):
+def test_steps_run_in_order_and_see_config_changes(tmp_path, game):
     seen = []
 
     def setup(store: Store, run):
@@ -217,7 +204,7 @@ def test_steps_run_in_order_and_see_config_changes(tmp_path, game, answer):
     assert seen == [{"team_name": "MTA"}]
 
 
-def test_interrupted_run_can_be_resumed(home, game, answer, monkeypatch, capsys):
+def test_interrupted_run_can_be_resumed(home, game, monkeypatch, capsys):
     def interrupt(store, run):
         raise KeyboardInterrupt
 
@@ -225,12 +212,11 @@ def test_interrupted_run_can_be_resumed(home, game, answer, monkeypatch, capsys)
     assert cli.main(["run", str(game)]) == 130
     assert "Run the same command again" in capsys.readouterr().err
 
-    answer("y")
     cli.main(["run", str(game)])
     assert len(saved_runs(home)) == 1
 
 
-def test_game_folder_is_left_untouched(game, answer):
+def test_game_folder_is_left_untouched(game):
     photo = game / "DSC_0001.JPG"
     before = photo.stat()
     cli.main(["run", str(game)])

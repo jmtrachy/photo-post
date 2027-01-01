@@ -26,7 +26,7 @@ Ingest, detection, metrics, reject checks, scoring.
 | # | Issue | Title | Depends on |
 |---|---|---|---|
 | 7 | [#7](https://github.com/jmtrachy/photo-post/issues/7) | ~~Ingest: scan folder, pair NEF+JPG, hash and register photos~~ | [#4](https://github.com/jmtrachy/photo-post/issues/4), [#5](https://github.com/jmtrachy/photo-post/issues/5) |
-| 8 | [#8](https://github.com/jmtrachy/photo-post/issues/8) | Extract EXIF metadata with exiftool | [#7](https://github.com/jmtrachy/photo-post/issues/7) |
+| 8 | [#8](https://github.com/jmtrachy/photo-post/issues/8) | ~~Extract EXIF metadata with exiftool~~ | [#7](https://github.com/jmtrachy/photo-post/issues/7) |
 | 9 | [#9](https://github.com/jmtrachy/photo-post/issues/9) | Spike: does the Z8 record the AF point in a readable form? | [#8](https://github.com/jmtrachy/photo-post/issues/8) |
 | 10 | [#10](https://github.com/jmtrachy/photo-post/issues/10) | Preview cache: downscaled working images per photo | [#7](https://github.com/jmtrachy/photo-post/issues/7) |
 | 11 | [#11](https://github.com/jmtrachy/photo-post/issues/11) | Setup questions at the start of a run | [#3](https://github.com/jmtrachy/photo-post/issues/3), [#5](https://github.com/jmtrachy/photo-post/issues/5) |

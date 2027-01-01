@@ -113,6 +113,7 @@ Questions to answer before building, roughly in order of how much each answer ch
   - **Decided:** one database holds all games, because evaluation and learning work across runs. A photo can belong to several runs, and its decision follows it: a photo already reviewed in one run is reviewed in every run.
   - Key each photo by a **content hash**, not filename. Nikon `DSC_xxxx` names roll over and files get renamed or moved. Store file paths for both NEF and JPG.
     - **Decided:** the hash is the SHA-256 of the JPG, or of the NEF if there's no JPG. Editing a JPG in place, or adding a JPG to a NEF-only photo, therefore makes it a new, unreviewed photo.
+    - **Decided:** capture time is the camera's own clock with sub-seconds and no time zone.
     - **Decided:** every resume scans the folder again. A photo whose files are gone leaves the run, but its record and decisions are kept.
   - Per photo: EXIF (time, shutter, aperture, ISO, AF point if available), burst ID and rank within burst, detected people/ball/pose, result of each check, quality score and its parts, reject flags, rules/model version, and **user decision + overrides with timestamp**.
   - The derived cache from 1c (previews, embeddings) sits next to it.
@@ -133,6 +134,7 @@ Questions to answer before building, roughly in order of how much each answer ch
 
 - **8a. Start:** "Execute on folder XYZ." The tool first asks about the game: which team, field/keeper jersey colors, etc. (see 3a).
   - *Notes:* Pre-fill with the last game's answers (and later from team profiles). Detection, sharpness and burst grouping don't depend on team colors, so they can start while the questions are being answered.
+  - **Decided:** each game folder has one run. Running the folder again continues it without asking, goes through every step, and reuses what's already stored for each photo.
 - **8b. Analyze:** The tool runs its initial analysis over the folder.
 - **8b-ii. Auto-decide band:** A setting (asked at setup, remembered between runs) with two thresholds: below the **auto-cull** score a photo is culled without review, above the **auto-keep** score it's kept without review (e.g. <10 cull, >90 keep). Only photos in between go to review.
   - **Plan:** Start at **0 / 100** (review everything) for the first games, then tighten the band as trust grows.
