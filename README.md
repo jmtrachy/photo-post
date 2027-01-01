@@ -26,6 +26,8 @@ Or run them one at a time:
 
 ```bash
 uv run pytest
-uv run ruff check     # lint
-uv run ruff format    # format
+uv run ruff check
+uv run ruff format --check
 ```
+
+To fix formatting, run `uv run ruff format`.
