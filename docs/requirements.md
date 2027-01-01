@@ -94,6 +94,7 @@ Questions to answer before building, roughly in order of how much each answer ch
   - Reason: a single number hides *why*. A sharp, well-framed shot with a ref blocking it and a dull but technically clean shot could both land at 40.
 - **7b. What the score means changes over time.** In v1 the score is a hand-built combination of checks, useful for sorting but not calibrated. Once there's training data (trust phase, 5a), it becomes a learned score where higher really does mean "more likely to be a James keeper." Every score records which rules/model version produced it, so runs can be compared.
 - **7c. Metadata store:** a local SQLite database.
+  - **Decided:** settings and data live in a visible folder, `~/photopost/` (`config.toml` and `data/`), not a hidden one, so they're easy to find and back up. The `data_dir` setting can move the data elsewhere.
   - Key each photo by a **content hash**, not filename. Nikon `DSC_xxxx` names roll over and files get renamed or moved. Store file paths for both NEF and JPG.
   - Per photo: EXIF (time, shutter, aperture, ISO, AF point if available), burst ID and rank within burst, detected people/ball/pose, result of each check, quality score and its parts, reject flags, rules/model version, and **user decision + overrides with timestamp**.
   - The derived cache from 1c (previews, embeddings) sits next to it.

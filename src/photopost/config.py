@@ -11,8 +11,8 @@ MIN_SCORE = 0
 MAX_SCORE = 100
 
 # Defaults, used for anything the settings file doesn't override.
-DEFAULT_CONFIG_PATH = Path("~/.photopost/config.toml")
-DEFAULT_DATA_DIR = Path("~/.photopost/data")
+DEFAULT_CONFIG_PATH = Path("~/photopost/config.toml")
+DEFAULT_DATA_DIR = Path("~/photopost/data")
 DEFAULT_AUTO_CULL_THRESHOLD = 0  # cull without review below this score
 DEFAULT_AUTO_KEEP_THRESHOLD = 100  # keep without review above this score
 DEFAULT_TEAM_SHOT_CUTOFF = 4  # this many identified players or more is a team shot

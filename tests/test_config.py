@@ -40,7 +40,7 @@ def test_defaults_when_no_file_exists(home):
     assert settings.auto_cull_threshold == 0
     assert settings.auto_keep_threshold == 100
     assert settings.team_shot_cutoff == 4
-    assert settings.data_dir == home / ".photopost" / "data"
+    assert settings.data_dir == home / "photopost" / "data"
     assert list(home.iterdir()) == []
 
 
@@ -50,8 +50,8 @@ def test_empty_file_gives_defaults(config_file):
 
 
 def test_default_location_is_read(home):
-    (home / ".photopost").mkdir()
-    (home / ".photopost" / "config.toml").write_text("team_shot_cutoff = 6")
+    (home / "photopost").mkdir()
+    (home / "photopost" / "config.toml").write_text("team_shot_cutoff = 6")
     assert load_settings().team_shot_cutoff == 6
 
 

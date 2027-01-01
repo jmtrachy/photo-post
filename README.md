@@ -16,13 +16,13 @@ This creates `.venv` with the project and its development tools installed.
 
 ## Settings
 
-Settings are optional. To change any, create `~/.photopost/config.toml`. These are the defaults:
+Settings are optional. To change any, create `~/photopost/config.toml`. These are the defaults:
 
 ```toml
 auto_cull_threshold = 0         # cull without review below this score (0-100)
 auto_keep_threshold = 100       # keep without review above this score (0-100)
 team_shot_cutoff = 4            # this many identified players or more is a team shot
-data_dir = "~/.photopost/data"  # where the tool keeps its own data
+data_dir = "~/photopost/data"  # where the tool keeps its own data
 ```
 
 ## Tests and linting
