@@ -9,6 +9,7 @@ A local macOS tool that culls, scores and names post-game soccer photos (Nikon Z
 ## How to work
 - Work through the roadmap in order. Don't start an issue until the issues it depends on are merged.
 - One issue per branch and PR. Name branches `issue-<number>-<short-slug>`, and put `Closes #<number>` in the PR description.
+- Each issue's PR also strikes through that issue's title in `docs/ROADMAP.md` (`~~Title~~`), so the roadmap shows what's done once the PR is merged.
 - Keep each PR to the scope of its issue. If you find something out of scope, open a new issue instead of expanding the PR.
 - If an issue conflicts with `docs/requirements.md`, or a requirement is ambiguous, stop and ask rather than guessing. Record decisions back in `docs/requirements.md`.
 
