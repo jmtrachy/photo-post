@@ -7,6 +7,7 @@ Usage:
 Uses only the `gh` CLI (REST via `gh api`). Idempotent: issues are matched by exact
 title, labels/milestones are reused if they exist.
 """
+
 import argparse
 import json
 import re
@@ -17,14 +18,29 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 MILESTONES = {
-    "M0": ("M0 · Foundation", "Project skeleton, CI, settings, data store, CLI, open questions."),
+    "M0": (
+        "M0 · Foundation",
+        "Project skeleton, CI, settings, data store, CLI, open questions.",
+    ),
     "M1": ("M1 · v1 Analysis", "Ingest, detection, metrics, reject checks, scoring."),
-    "M2": ("M2 · v1 Review UI", "Local review app, keyboard flow, filmstrip, learning mode, team profiles."),
+    "M2": (
+        "M2 · v1 Review UI",
+        "Local review app, keyboard flow, filmstrip, learning mode, team profiles.",
+    ),
     "M3": ("M3 · v1 Commit", "Copy keepers/culled, naming, manifests."),
-    "M4": ("M4 · Trust phase & evaluation", "Replay evaluation, error reports, versioning."),
-    "M5": ("M5 · Learning", "Calibration, decision layer, burst ranker, taste model, retrain."),
+    "M4": (
+        "M4 · Trust phase & evaluation",
+        "Replay evaluation, error reports, versioning.",
+    ),
+    "M5": (
+        "M5 · Learning",
+        "Calibration, decision layer, burst ranker, taste model, retrain.",
+    ),
     "M6": ("M6 · v2 Team identification", "Kit classification and team-based checks."),
-    "M7": ("M7 · v3 Player identification", "Numbers, faces, identity fusion, opt-out, purge."),
+    "M7": (
+        "M7 · v3 Player identification",
+        "Numbers, faces, identity fusion, opt-out, purge.",
+    ),
 }
 
 LABELS = {
@@ -52,7 +68,7 @@ TREF = re.compile(r"\bT(\d{2})\b")
 
 def parse_tickets(path):
     text = path.read_text()
-    blocks = re.split(r"^### ", text, flags=re.M)[1:]
+    blocks = re.split(r"^### ", text, flags=re.MULTILINE)[1:]
     tickets = []
     for block in blocks:
         header, _, rest = block.partition("\n")
@@ -65,14 +81,20 @@ def parse_tickets(path):
             meta[k] = v.strip()
             i += 1
         body = "\n".join(lines[i:]).strip()
-        tickets.append({
-            "id": tid,
-            "title": title,
-            "milestone": meta.get("milestone", ""),
-            "labels": [x.strip() for x in meta.get("labels", "").split(",") if x.strip()],
-            "depends": [x.strip() for x in meta.get("depends", "").split(",") if x.strip()],
-            "body": body,
-        })
+        tickets.append(
+            {
+                "id": tid,
+                "title": title,
+                "milestone": meta.get("milestone", ""),
+                "labels": [
+                    x.strip() for x in meta.get("labels", "").split(",") if x.strip()
+                ],
+                "depends": [
+                    x.strip() for x in meta.get("depends", "").split(",") if x.strip()
+                ],
+                "body": body,
+            }
+        )
     return tickets
 
 
@@ -86,11 +108,21 @@ def execution_order(tickets):
     done, order = set(), []
     remaining = sorted(by_id)
     while remaining:
-        ready = [tid for tid in remaining if all(d in done for d in by_id[tid]["depends"])]
+        ready = [
+            tid for tid in remaining if all(d in done for d in by_id[tid]["depends"])
+        ]
         if not ready:
             sys.exit(f"Dependency cycle among: {remaining}")
         mkeys = list(MILESTONES)
-        nxt = min(ready, key=lambda tid: (mkeys.index(by_id[tid]["milestone"]) if by_id[tid]["milestone"] in mkeys else 99, tid))
+        nxt = min(
+            ready,
+            key=lambda tid: (
+                mkeys.index(by_id[tid]["milestone"])
+                if by_id[tid]["milestone"] in mkeys
+                else 99,
+                tid,
+            ),
+        )
         order.append(nxt)
         done.add(nxt)
         remaining.remove(nxt)
@@ -101,7 +133,7 @@ def gh(args, dry):
     if dry:
         print("DRY:", " ".join(args[:6]), "...")
         return None
-    res = subprocess.run(["gh", *args], capture_output=True, text=True)
+    res = subprocess.run(["gh", *args], check=False, capture_output=True, text=True)
     if res.returncode != 0:
         raise RuntimeError(f"gh {' '.join(args[:4])} failed: {res.stderr.strip()}")
     return res.stdout
@@ -126,20 +158,47 @@ def ensure_labels(repo, dry):
     for name, (color, desc) in LABELS.items():
         if name in existing:
             continue
-        gh(["api", "-X", "POST", f"repos/{repo}/labels",
-            "-f", f"name={name}", "-f", f"color={color}", "-f", f"description={desc}"], dry)
+        gh(
+            [
+                "api",
+                "-X",
+                "POST",
+                f"repos/{repo}/labels",
+                "-f",
+                f"name={name}",
+                "-f",
+                f"color={color}",
+                "-f",
+                f"description={desc}",
+            ],
+            dry,
+        )
         print(f"label created: {name}")
 
 
 def ensure_milestones(repo, dry):
-    existing = {m["title"]: m["number"] for m in paged(repo, "milestones?state=all&per_page=100", dry)}
+    existing = {
+        m["title"]: m["number"]
+        for m in paged(repo, "milestones?state=all&per_page=100", dry)
+    }
     numbers = {}
     for key, (title, desc) in MILESTONES.items():
         if title in existing:
             numbers[key] = existing[title]
             continue
-        res = gh_json(["api", "-X", "POST", f"repos/{repo}/milestones",
-                       "-f", f"title={title}", "-f", f"description={desc}"], dry)
+        res = gh_json(
+            [
+                "api",
+                "-X",
+                "POST",
+                f"repos/{repo}/milestones",
+                "-f",
+                f"title={title}",
+                "-f",
+                f"description={desc}",
+            ],
+            dry,
+        )
         numbers[key] = res["number"] if res else 0
         print(f"milestone created: {title}")
     return numbers
@@ -157,7 +216,12 @@ def render_body(t, pos, total, num, repo):
     )
     text = body + footer
     if num:
-        text = TREF.sub(lambda m: f"#{num['T' + m.group(1)]}" if ("T" + m.group(1)) in num else m.group(0), text)
+        text = TREF.sub(
+            lambda m: (
+                f"#{num['T' + m.group(1)]}" if ("T" + m.group(1)) in num else m.group(0)
+            ),
+            text,
+        )
     return text
 
 
@@ -177,11 +241,21 @@ def write_roadmap(tickets, order, num, out_path, repo):
         items = [tid for tid in order if by_id[tid]["milestone"] == key]
         if not items:
             continue
-        lines += [f"## {mtitle}", "", mdesc, "", "| # | Issue | Title | Depends on |", "|---|---|---|---|"]
+        lines += [
+            f"## {mtitle}",
+            "",
+            mdesc,
+            "",
+            "| # | Issue | Title | Depends on |",
+            "|---|---|---|---|",
+        ]
         for tid in items:
             t = by_id[tid]
             ref = f"#{num[tid]}" if num.get(tid) else tid
-            deps = ", ".join(f"#{num[d]}" if num.get(d) else d for d in t["depends"]) or "–"
+            deps = (
+                ", ".join(f"#{num[d]}" if num.get(d) else d for d in t["depends"])
+                or "–"
+            )
             lines.append(f"| {order.index(tid) + 1} | {ref} | {t['title']} | {deps} |")
         lines.append("")
     lines += [
@@ -194,7 +268,12 @@ def write_roadmap(tickets, order, num, out_path, repo):
     ]
     text = "\n".join(lines) + "\n"
     if num:
-        text = TREF.sub(lambda m: f"#{num['T' + m.group(1)]}" if ("T" + m.group(1)) in num else m.group(0), text)
+        text = TREF.sub(
+            lambda m: (
+                f"#{num['T' + m.group(1)]}" if ("T" + m.group(1)) in num else m.group(0)
+            ),
+            text,
+        )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(text)
     print(f"roadmap written: {out_path}")
@@ -217,8 +296,11 @@ def main():
     ensure_labels(a.repo, a.dry_run)
     ms = ensure_milestones(a.repo, a.dry_run)
 
-    existing = {i["title"]: i["number"] for i in paged(a.repo, "issues?state=all&per_page=100", a.dry_run)
-                if "pull_request" not in i}
+    existing = {
+        i["title"]: i["number"]
+        for i in paged(a.repo, "issues?state=all&per_page=100", a.dry_run)
+        if "pull_request" not in i
+    }
     num = {}
     # Pass 1: create in execution order (so issue numbers roughly follow the roadmap).
     for pos, tid in enumerate(order, 1):
@@ -227,9 +309,16 @@ def main():
             num[tid] = existing[t["title"]]
             print(f"exists: #{num[tid]} {t['title']}")
             continue
-        args = ["api", "-X", "POST", f"repos/{a.repo}/issues",
-                "-f", f"title={t['title']}",
-                "-f", f"body={render_body(t, pos, total, None, a.repo)}"]
+        args = [
+            "api",
+            "-X",
+            "POST",
+            f"repos/{a.repo}/issues",
+            "-f",
+            f"title={t['title']}",
+            "-f",
+            f"body={render_body(t, pos, total, None, a.repo)}",
+        ]
         for lab in t["labels"]:
             args += ["-f", f"labels[]={lab}"]
         if t["milestone"] and ms.get(t["milestone"]):
@@ -241,12 +330,23 @@ def main():
     # Pass 2: rewrite Txx references to real issue numbers.
     if not a.dry_run:
         for pos, tid in enumerate(order, 1):
-            gh(["api", "-X", "PATCH", f"repos/{a.repo}/issues/{num[tid]}",
-                "-f", f"body={render_body(by_id[tid], pos, total, num, a.repo)}"], False)
+            gh(
+                [
+                    "api",
+                    "-X",
+                    "PATCH",
+                    f"repos/{a.repo}/issues/{num[tid]}",
+                    "-f",
+                    f"body={render_body(by_id[tid], pos, total, num, a.repo)}",
+                ],
+                False,
+            )
         print("issue bodies updated with #references")
         (HERE / "issue-map.json").write_text(json.dumps(num, indent=2))
 
-    write_roadmap(tickets, order, num if not a.dry_run else {}, Path(a.roadmap_out), a.repo)
+    write_roadmap(
+        tickets, order, num if not a.dry_run else {}, Path(a.roadmap_out), a.repo
+    )
 
 
 if __name__ == "__main__":

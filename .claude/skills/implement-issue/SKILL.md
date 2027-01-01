@@ -29,7 +29,7 @@ When you ask for approval, give the proposed design in a few bullets: what chang
 ## Design criteria
 
 - Follow `CLAUDE.md` if the repo has one, and match the style of the existing scripts.
-- Prefer the standard library. Any new dependency goes in `requirements.txt` (or `requirements-dev.txt` for test tools), pinned to a version.
+- Prefer the standard library. Add any new dependency with `uv add` (or `uv add --dev` for test tools), and commit `pyproject.toml` and `uv.lock` together.
 - Design for folders holding thousands of photos, and for being re-run safely on a folder that's already been processed.
 
 ## Steps
@@ -43,13 +43,13 @@ When you ask for approval, give the proposed design in a few bullets: what chang
 4. **Create a worktree** from fresh `main`:
    ```
    git fetch origin
-   git worktree add ../photo-post-<n> -b JT/<n>/<1-5-word-kebab-description> origin/main
+   git worktree add ../photo-post-<n> -b issue-<n>-<1-5-word-kebab-description> origin/main
    ```
    Do all work in that worktree. Never touch the main checkout, which may have the user's uncommitted work in it.
 5. **Implement.**
    - Add or update tests under `tests/` for any new logic.
-   - The worktree has no venv of its own. Create one with `python3.13 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`.
-   - Run `.venv/bin/pytest` until it passes.
+   - The worktree has no venv of its own. Create one with `uv sync`.
+   - Run `uv run pytest`, `uv run ruff check` and `uv run ruff format --check` until they all pass.
    - If the change alters behavior `README.md` describes, update it too.
    - Use sub-agents for parallel parts only when the work genuinely splits into independent pieces, for example separate files with no shared interface still being designed. Usually it doesn't.
 6. **Commit** with a clear message, using plain `git commit -m "<subject>" -m "<body>"`.
@@ -62,7 +62,7 @@ When you ask for approval, give the proposed design in a few bullets: what chang
      - the guardrails above
      - the instruction to review `git diff origin/main...HEAD` in the worktree for correctness bugs, guardrail or `CLAUDE.md` violations, unmet acceptance criteria, and missing tests
    - The reviewer reports only actionable findings, or says "no findings". It must not edit files.
-   - Fix the legitimate findings. You may reject a wrong one, but note the reason. Re-run `pytest`, commit, and start the next round.
+   - Fix the legitimate findings. You may reject a wrong one, but note the reason. Re-run the tests and ruff checks, commit, and start the next round.
    - Stop when a round reports no findings or after round 3. Anything left unresolved goes in the PR's Risks section.
 8. **Push and open the PR.** Run `git push -u origin <branch>`, then `gh pr create --base main`. The PR body has these sections:
    - **Summary**: at a high level, how this changes the application for the user

@@ -1,0 +1,25 @@
+[project]
+name = "photopost"
+version = "0.1.0"
+description = "Cull, score and name post-game soccer photos, locally on a Mac"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "slow: needs ML models (skipped in CI)",
+    "photos: needs real photos (skipped in CI)",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.4.1",
+    "ruff==0.17.8",
+]
