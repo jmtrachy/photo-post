@@ -225,14 +225,14 @@ def render_body(t, pos, total, num, repo):
     return text
 
 
-def write_roadmap(tickets, order, num, out_path, repo):
+def write_roadmap(tickets, order, num, closed, out_path, repo):
     by_id = {t["id"]: t for t in tickets}
     lines = [
         "# photo-post roadmap",
         "",
         "Recommended order of execution for the GitHub issues. Order is a dependency-respecting",
         "sequence (earlier milestones first, then ticket number). Tickets in the same milestone whose dependencies",
-        "are all done can be worked in parallel.",
+        "are all done can be worked in parallel. Completed issues are struck through.",
         "",
         "Requirements and rationale: [`docs/requirements.md`](requirements.md).",
         "",
@@ -256,7 +256,8 @@ def write_roadmap(tickets, order, num, out_path, repo):
                 ", ".join(f"#{num[d]}" if num.get(d) else d for d in t["depends"])
                 or "–"
             )
-            lines.append(f"| {order.index(tid) + 1} | {ref} | {t['title']} | {deps} |")
+            title = f"~~{t['title']}~~" if num.get(tid) in closed else t["title"]
+            lines.append(f"| {order.index(tid) + 1} | {ref} | {title} | {deps} |")
         lines.append("")
     lines += [
         "## Notes",
@@ -299,11 +300,13 @@ def main():
     ensure_labels(a.repo, a.dry_run)
     ms = ensure_milestones(a.repo, a.dry_run)
 
-    existing = {
-        i["title"]: i["number"]
+    issues = [
+        i
         for i in paged(a.repo, "issues?state=all&per_page=100", a.dry_run)
         if "pull_request" not in i
-    }
+    ]
+    existing = {i["title"]: i["number"] for i in issues}
+    closed = {i["number"] for i in issues if i["state"] == "closed"}
     num = {}
     # Pass 1: create in execution order (so issue numbers roughly follow the roadmap).
     for pos, tid in enumerate(order, 1):
@@ -348,7 +351,12 @@ def main():
         (HERE / "issue-map.json").write_text(json.dumps(num, indent=2))
 
     write_roadmap(
-        tickets, order, num if not a.dry_run else {}, Path(a.roadmap_out), a.repo
+        tickets,
+        order,
+        num if not a.dry_run else {},
+        closed,
+        Path(a.roadmap_out),
+        a.repo,
     )
 
 

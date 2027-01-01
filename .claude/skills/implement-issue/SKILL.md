@@ -51,6 +51,7 @@ When you ask for approval, give the proposed design in a few bullets: what chang
    - The worktree has no venv of its own. Create one with `uv sync`.
    - Run `tools/check.sh` (lint, format check and all tests) until it passes.
    - If the change alters behavior `README.md` describes, update it too.
+   - Strike through the issue's title in its `docs/ROADMAP.md` row (`~~Title~~`). Leave the other rows alone.
    - Use sub-agents for parallel parts only when the work genuinely splits into independent pieces, for example separate files with no shared interface still being designed. Usually it doesn't.
 6. **Commit** with a clear message, using plain `git commit -m "<subject>" -m "<body>"`.
    - Commit as the user's existing git identity. Don't set an author and don't put any email address in the message.

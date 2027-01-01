@@ -2,7 +2,7 @@
 
 Recommended order of execution for the GitHub issues. Order is a dependency-respecting
 sequence (earlier milestones first, then ticket number). Tickets in the same milestone whose dependencies
-are all done can be worked in parallel.
+are all done can be worked in parallel. Completed issues are struck through.
 
 Requirements and rationale: [`docs/requirements.md`](requirements.md).
 
@@ -12,12 +12,12 @@ Project skeleton, CI, settings, data store, CLI, open questions.
 
 | # | Issue | Title | Depends on |
 |---|---|---|---|
-| 1 | [#1](https://github.com/jmtrachy/photo-post/issues/1) | Remove legacy code and create the Python project skeleton | – |
-| 2 | [#2](https://github.com/jmtrachy/photo-post/issues/2) | CI: lint and test on every pull request | [#1](https://github.com/jmtrachy/photo-post/issues/1) |
-| 3 | [#3](https://github.com/jmtrachy/photo-post/issues/3) | Settings and per-run configuration model | [#1](https://github.com/jmtrachy/photo-post/issues/1) |
-| 4 | [#4](https://github.com/jmtrachy/photo-post/issues/4) | SQLite data store: schema v1 and migrations | [#1](https://github.com/jmtrachy/photo-post/issues/1) |
-| 5 | [#5](https://github.com/jmtrachy/photo-post/issues/5) | CLI entry point: `photopost run <folder>` with run lifecycle | [#3](https://github.com/jmtrachy/photo-post/issues/3), [#4](https://github.com/jmtrachy/photo-post/issues/4) |
-| 6 | [#6](https://github.com/jmtrachy/photo-post/issues/6) | Resolve remaining open requirement questions | – |
+| 1 | [#1](https://github.com/jmtrachy/photo-post/issues/1) | ~~Remove legacy code and create the Python project skeleton~~ | – |
+| 2 | [#2](https://github.com/jmtrachy/photo-post/issues/2) | ~~CI: lint and test on every pull request~~ | [#1](https://github.com/jmtrachy/photo-post/issues/1) |
+| 3 | [#3](https://github.com/jmtrachy/photo-post/issues/3) | ~~Settings and per-run configuration model~~ | [#1](https://github.com/jmtrachy/photo-post/issues/1) |
+| 4 | [#4](https://github.com/jmtrachy/photo-post/issues/4) | ~~SQLite data store: schema v1 and migrations~~ | [#1](https://github.com/jmtrachy/photo-post/issues/1) |
+| 5 | [#5](https://github.com/jmtrachy/photo-post/issues/5) | ~~CLI entry point: `photopost run <folder>` with run lifecycle~~ | [#3](https://github.com/jmtrachy/photo-post/issues/3), [#4](https://github.com/jmtrachy/photo-post/issues/4) |
+| 6 | [#6](https://github.com/jmtrachy/photo-post/issues/6) | ~~Resolve remaining open requirement questions~~ | – |
 
 ## M1 · v1 Analysis
 
