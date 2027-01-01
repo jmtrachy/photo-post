@@ -43,7 +43,7 @@ Ingest, detection, metrics, reject checks, scoring.
 | 22 | [#22](https://github.com/jmtrachy/photo-post/issues/22) | Metric: exposure (flag only) | [#12](https://github.com/jmtrachy/photo-post/issues/12) |
 | 23 | [#23](https://github.com/jmtrachy/photo-post/issues/23) | Total score and keep/cull recommendation (v1, hand-tuned) | [#18](https://github.com/jmtrachy/photo-post/issues/18), [#19](https://github.com/jmtrachy/photo-post/issues/19), [#20](https://github.com/jmtrachy/photo-post/issues/20), [#21](https://github.com/jmtrachy/photo-post/issues/21), [#22](https://github.com/jmtrachy/photo-post/issues/22) |
 | 24 | [#24](https://github.com/jmtrachy/photo-post/issues/24) | Within-burst ranking (v1 heuristic) | [#16](https://github.com/jmtrachy/photo-post/issues/16), [#23](https://github.com/jmtrachy/photo-post/issues/23) |
-| 25 | [#65](https://github.com/jmtrachy/photo-post/issues/65) | Review flags: subject cropped, back of head only, motion blur | [#14](https://github.com/jmtrachy/photo-post/issues/14), [#17](https://github.com/jmtrachy/photo-post/issues/17), [#18](https://github.com/jmtrachy/photo-post/issues/18) |
+| 25 | [#65](https://github.com/jmtrachy/photo-post/issues/65) | Review flags: subject cropped, back of head only, motion blur | [#14](https://github.com/jmtrachy/photo-post/issues/14), [#17](https://github.com/jmtrachy/photo-post/issues/17), [#18](https://github.com/jmtrachy/photo-post/issues/18), [#23](https://github.com/jmtrachy/photo-post/issues/23) |
 
 ## M2 · v1 Review UI
 
