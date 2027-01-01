@@ -95,6 +95,7 @@ Questions to answer before building, roughly in order of how much each answer ch
 - **7b. What the score means changes over time.** In v1 the score is a hand-built combination of checks, useful for sorting but not calibrated. Once there's training data (trust phase, 5a), it becomes a learned score where higher really does mean "more likely to be a James keeper." Every score records which rules/model version produced it, so runs can be compared.
 - **7c. Metadata store:** a local SQLite database.
   - **Decided:** settings and data live in a visible folder, `~/photopost/` (`config.toml` and `data/`), not a hidden one, so they're easy to find and back up. The `data_dir` setting can move the data elsewhere.
+  - **Decided:** one database holds all games, because evaluation and learning work across runs. A photo can belong to several runs, and its decision follows it: a photo already reviewed in one run is reviewed in every run.
   - Key each photo by a **content hash**, not filename. Nikon `DSC_xxxx` names roll over and files get renamed or moved. Store file paths for both NEF and JPG.
   - Per photo: EXIF (time, shutter, aperture, ISO, AF point if available), burst ID and rank within burst, detected people/ball/pose, result of each check, quality score and its parts, reject flags, rules/model version, and **user decision + overrides with timestamp**.
   - The derived cache from 1c (previews, embeddings) sits next to it.
@@ -141,6 +142,7 @@ Questions to answer before building, roughly in order of how much each answer ch
     - Keys to edit/confirm the proposed name(s).
 - **8d. Reviewed state / resume:** A photo counts as reviewed once it has an **approved score/decision**. Agreeing makes the machine's values the approved ones. Machine-proposed and human-approved values are both stored. Stopping midway and resuming picks up at the first unreviewed photo.
   - *Notes:* Store the decision (keep/cull), approved scores, any per-metric corrections, name edits, timestamp, and the rules/model version that produced the machine scores. Re-running analysis (e.g. after a model update) must **never overwrite** human decisions; it only refreshes machine values.
+    - **Decided:** human decisions and metric corrections are append-only. Changing one adds a new entry and the latest entry counts. Undoing one adds a `cleared` entry, which makes the photo unreviewed again. The database itself blocks edits and deletes of human entries.
 - **8e. Commit:** After everything is reviewed, a commit step **copies** files into `keepers/` and `culled/` folders, with metadata stored alongside (or in the database). Keepers are renamed by subject (`DSC_1111.jpg` → `lauren_xx.jpg`).
   - *Notes:*
     - **Disk space:** copying a 50GB game roughly doubles it. If source and destination are on the same APFS volume, use **APFS clone copies** (copy-on-write): they're instant and take no extra space until edited. Across volumes (e.g. to an external drive) they're real copies.
