@@ -14,6 +14,18 @@ uv sync
 
 This creates `.venv` with the project and its development tools installed.
 
+## Usage
+
+```bash
+uv run photopost run <folder>
+```
+
+This starts a run on a folder of game photos. Run it again on the same folder to resume: it asks first, and Enter means yes. Answering `n` starts a new run on the folder instead.
+
+The steps themselves (setup questions, ingest, analysis and review) aren't built yet, so for now it only records the run and lists them.
+
+`uv run photopost --version` shows the installed version.
+
 ## Settings
 
 Settings are optional. To change any, create `~/photopost/config.toml`. These are the defaults:
