@@ -10,6 +10,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from photopost.config import ConfigError, Settings, load_settings
+from photopost.ingest import IngestError, ingest_photos
 from photopost.store import Run, Store, StoreError
 
 DATABASE_NAME = "photopost.db"  # inside the data_dir setting
@@ -30,7 +31,7 @@ def _not_built_yet(store: Store, run: Run) -> None:
 # Every step runs again on resume, so each must skip work that's already done.
 STEPS: tuple[tuple[str, Step], ...] = (
     ("Setup questions", _not_built_yet),
-    ("Ingest photos", _not_built_yet),
+    ("Ingest photos", ingest_photos),
     ("Analyze photos", _not_built_yet),
     ("Review", _not_built_yet),
 )
@@ -41,7 +42,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = _parser().parse_args(arguments)
     try:
         run_folder(options.folder, load_settings(), STEPS)
-    except (CommandError, ConfigError, StoreError) as error:
+    except (CommandError, ConfigError, IngestError, StoreError) as error:
         print(f"photopost: {error}", file=sys.stderr)
         return 1
     except sqlite3.OperationalError as error:  # locked by another program, disk full

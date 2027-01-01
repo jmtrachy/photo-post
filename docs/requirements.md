@@ -8,6 +8,8 @@ Questions to answer before building, roughly in order of how much each answer ch
   - *Design notes:* Z8 bursts can be very dense (20+ fps), so burst grouping matters a lot. f/2.8 at the long end gives shallow depth of field, which makes subject-crop sharpness a strong signal. Nikon maker notes likely record the AF point; if exiftool exposes it for Z8 files, sharpness can be measured where the camera was focusing (to verify on real files).
 - [x] **1b.** RAW only, or RAW+JPEG?
   - **Answer:** The tool will have access to both RAW (NEF) and Fine JPEG for each shot. Which one the software reads is still open.
+  - **Decided:** some games are shot JPEG-only, so a photo may have no NEF. That's normal and isn't warned about.
+  - **Decided:** photos are read from the game folder and its `NEFs` and `JPGs` subfolders. Every other subfolder (`finals`, `keepers`, `culled`, …) is ignored. Names are matched ignoring capitalization, and two files of the same type with the same name stop the scan rather than being guessed at.
   - *Design notes:* Pair NEF+JPG by filename stem and treat each pair as one photo. Any rating/label must apply to both files (XMP sidecar for the NEF, embedded XMP for the JPEG, or whatever the review tool in 4a expects).
   - *Open decision (which file to analyze):* Leaning toward analyzing the JPEG and falling back to the full-size preview embedded in the NEF when no JPEG exists. Reasons: much faster, no RAW decoding (codec support for Nikon High Efficiency RAW varies), and the culling signals (focus, faces, jerseys, composition) are all visible in a processed JPEG. Caveat: a dark JPEG may be a recoverable RAW, so exposure alone should not trigger an automatic reject (or exposure should be checked against the RAW data).
 - [x] **1c.** Where files land after download, and whether that changes (local disk, external drive)
@@ -110,6 +112,8 @@ Questions to answer before building, roughly in order of how much each answer ch
   - **Decided:** settings and data live in a visible folder, `~/photopost/` (`config.toml` and `data/`), not a hidden one, so they're easy to find and back up. The `data_dir` setting can move the data elsewhere.
   - **Decided:** one database holds all games, because evaluation and learning work across runs. A photo can belong to several runs, and its decision follows it: a photo already reviewed in one run is reviewed in every run.
   - Key each photo by a **content hash**, not filename. Nikon `DSC_xxxx` names roll over and files get renamed or moved. Store file paths for both NEF and JPG.
+    - **Decided:** the hash is the SHA-256 of the JPG, or of the NEF if there's no JPG. Editing a JPG in place, or adding a JPG to a NEF-only photo, therefore makes it a new, unreviewed photo.
+    - **Decided:** every resume scans the folder again. A photo whose files are gone leaves the run, but its record and decisions are kept.
   - Per photo: EXIF (time, shutter, aperture, ISO, AF point if available), burst ID and rank within burst, detected people/ball/pose, result of each check, quality score and its parts, reject flags, rules/model version, and **user decision + overrides with timestamp**.
   - The derived cache from 1c (previews, embeddings) sits next to it.
 - **7d. Preview/review UI.** Leaning toward a local UI: either a backend served on localhost and viewed in a browser, or a native Mac app, depending on 7f. Nothing leaves the Mac (see 1c). Proposed features:
