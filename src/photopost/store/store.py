@@ -150,6 +150,25 @@ class Store:
                 (run_id, photo.content_hash),
             )
 
+    def set_run_photos(self, run_id: int, photos: Iterable[Photo]) -> int:
+        """Make these the run's photos, and return how many left the run.
+
+        A photo that leaves keeps its record, analysis and decisions. It only loses
+        its place in this run and its bursts.
+        """
+        photos = list(photos)
+        with self.transaction():
+            before = {photo.content_hash for photo in self.list_photos(run_id)}
+            for photo in photos:
+                self.save_photo(run_id, photo)
+            removed = before - {photo.content_hash for photo in photos}
+            for table in ("bursts", "run_photos"):
+                self._db.executemany(
+                    f"DELETE FROM {table} WHERE run_id = ? AND photo_hash = ?",
+                    [(run_id, photo_hash) for photo_hash in removed],
+                )
+        return len(removed)
+
     def get_photo(self, photo_hash: str) -> Photo | None:
         row = self._one("SELECT * FROM photos WHERE content_hash = ?", photo_hash)
         return _photo(row) if row else None

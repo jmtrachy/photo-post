@@ -175,6 +175,27 @@ def test_photos_are_listed_per_run_in_shooting_order(store, run):
     assert [photo.content_hash for photo in store.list_photos(other.id)] == ["y"]
 
 
+def test_set_run_photos_replaces_the_list_but_keeps_decisions(store, run):
+    other = store.create_run(Path("/games/other"), {})
+    store.save_photo(other.id, make_photo("a"))
+    assert store.set_run_photos(run.id, [make_photo("a"), make_photo("b")]) == 0
+    store.replace_bursts(run.id, "1", [["a", "b"]])
+    store.add_human_decision("a", run.id, Decision.KEEP)
+
+    assert store.set_run_photos(run.id, [make_photo("b"), make_photo("c")]) == 1
+
+    assert [p.content_hash for p in store.list_photos(run.id)] == ["b", "c"]
+    assert store.list_bursts(run.id) == [["b"]]
+    assert store.get_decision("a").decision is Decision.KEEP
+    assert [p.content_hash for p in store.list_photos(other.id)] == ["a"]
+
+
+def test_failed_set_run_photos_changes_nothing(store, run, photo):
+    with pytest.raises(sqlite3.IntegrityError):
+        store.set_run_photos(run.id, [make_photo("b"), Photo(content_hash="no file")])
+    assert [p.content_hash for p in store.list_photos(run.id)] == [photo]
+
+
 def test_photo_in_an_unknown_run_is_not_saved(store):
     with pytest.raises(sqlite3.IntegrityError):
         store.save_photo(99, make_photo("a"))

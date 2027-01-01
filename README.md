@@ -22,7 +22,9 @@ uv run photopost run <folder>
 
 This starts a run on a folder of game photos. Run it again on the same folder to resume: it asks first, and Enter means yes. Answering `n` starts a new run on the folder instead.
 
-The steps themselves (setup questions, ingest, analysis and review) aren't built yet, so for now it only records the run and lists them.
+It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` subfolders, and ignores any other subfolder. Files with the same name are one photo, and a photo can have just one of the two. Your photo files are only read, never changed.
+
+The setup questions, analysis and review aren't built yet.
 
 `uv run photopost --version` shows the installed version.
 

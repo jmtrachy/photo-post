@@ -22,6 +22,7 @@ def home(tmp_path, monkeypatch):
 def game(tmp_path):
     folder = tmp_path / "Game One"
     folder.mkdir()
+    (folder / "DSC_0001.JPG").write_bytes(b"photo")
     return folder
 
 
@@ -72,6 +73,7 @@ def test_first_run_is_created_and_logs_each_step(home, game, answer, capsys):
     for line in (
         "[1/4] Setup questions",
         "[2/4] Ingest photos",
+        "1 photo (JPG only)",
         "[3/4] Analyze photos",
         "[4/4] Review",
     ):
@@ -136,6 +138,7 @@ def test_same_folder_typed_differently_is_the_same_run(
 def test_different_folders_get_their_own_runs(home, game, tmp_path, answer):
     other = tmp_path / "Game Two"
     other.mkdir()
+    (other / "DSC_0001.JPG").write_bytes(b"other photo")
     cli.main(["run", str(game)])
     cli.main(["run", str(other)])
     assert len(saved_runs(home)) == 2
@@ -154,6 +157,13 @@ def test_empty_folder_is_not_the_current_one(home, folder, capsys):
     assert exit_info.value.code == 2
     assert "can't be empty" in capsys.readouterr().err
     assert list(home.iterdir()) == []
+
+
+def test_folder_without_photos_is_reported(home, tmp_path, capsys):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert cli.main(["run", str(empty)]) == 1
+    assert "There are no .NEF or .JPG files" in capsys.readouterr().err
 
 
 def test_file_instead_of_a_folder(tmp_path, capsys):
@@ -222,7 +232,6 @@ def test_interrupted_run_can_be_resumed(home, game, answer, monkeypatch, capsys)
 
 def test_game_folder_is_left_untouched(game, answer):
     photo = game / "DSC_0001.JPG"
-    photo.write_bytes(b"photo")
     before = photo.stat()
     cli.main(["run", str(game)])
 
