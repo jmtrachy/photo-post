@@ -6,11 +6,16 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, Self
 
-DEFAULT_CONFIG_PATH = Path("~/.photopost/config.toml")
-DEFAULT_DATA_DIR = Path("~/.photopost/data")
-
+# Every score and threshold is on this scale.
 MIN_SCORE = 0
 MAX_SCORE = 100
+
+# Defaults, used for anything the settings file doesn't override.
+DEFAULT_CONFIG_PATH = Path("~/.photopost/config.toml")
+DEFAULT_DATA_DIR = Path("~/.photopost/data")
+DEFAULT_AUTO_CULL_THRESHOLD = 0  # cull without review below this score
+DEFAULT_AUTO_KEEP_THRESHOLD = 100  # keep without review above this score
+DEFAULT_TEAM_SHOT_CUTOFF = 4  # this many identified players or more is a team shot
 
 
 class ConfigError(ValueError):
@@ -26,9 +31,9 @@ class Mode(StrEnum):
 class Settings:
     """Settings that apply to every run, before any per-run choices."""
 
-    auto_cull_threshold: int = MIN_SCORE
-    auto_keep_threshold: int = MAX_SCORE
-    team_shot_cutoff: int = 4
+    auto_cull_threshold: int = DEFAULT_AUTO_CULL_THRESHOLD
+    auto_keep_threshold: int = DEFAULT_AUTO_KEEP_THRESHOLD
+    team_shot_cutoff: int = DEFAULT_TEAM_SHOT_CUTOFF
     data_dir: Path = DEFAULT_DATA_DIR
 
     def __post_init__(self) -> None:
@@ -59,8 +64,8 @@ class RunConfig:
     field_kit_color: str
     keeper_kit_color: str
     mode: Mode
-    auto_cull_threshold: int = MIN_SCORE
-    auto_keep_threshold: int = MAX_SCORE
+    auto_cull_threshold: int = DEFAULT_AUTO_CULL_THRESHOLD
+    auto_keep_threshold: int = DEFAULT_AUTO_KEEP_THRESHOLD
 
     def __post_init__(self) -> None:
         # The folder may be on an unplugged drive, so don't require it to exist.
