@@ -16,6 +16,14 @@ This creates `.venv` with the project and its development tools installed.
 
 ## Tests and linting
 
+There is no CI, so run every check locally before opening a PR:
+
+```bash
+tools/check.sh
+```
+
+Or run them one at a time:
+
 ```bash
 uv run pytest
 uv run ruff check     # lint

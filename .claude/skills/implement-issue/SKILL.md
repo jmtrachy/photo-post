@@ -49,7 +49,7 @@ When you ask for approval, give the proposed design in a few bullets: what chang
 5. **Implement.**
    - Add or update tests under `tests/` for any new logic.
    - The worktree has no venv of its own. Create one with `uv sync`.
-   - Run `uv run pytest`, `uv run ruff check` and `uv run ruff format --check` until they all pass.
+   - Run `tools/check.sh` (lint, format check and all tests) until it passes.
    - If the change alters behavior `README.md` describes, update it too.
    - Use sub-agents for parallel parts only when the work genuinely splits into independent pieces, for example separate files with no shared interface still being designed. Usually it doesn't.
 6. **Commit** with a clear message, using plain `git commit -m "<subject>" -m "<body>"`.
@@ -62,12 +62,17 @@ When you ask for approval, give the proposed design in a few bullets: what chang
      - the guardrails above
      - the instruction to review `git diff origin/main...HEAD` in the worktree for correctness bugs, guardrail or `CLAUDE.md` violations, unmet acceptance criteria, and missing tests
    - The reviewer reports only actionable findings, or says "no findings". It must not edit files.
-   - Fix the legitimate findings. You may reject a wrong one, but note the reason. Re-run the tests and ruff checks, commit, and start the next round.
+   - Fix the legitimate findings. You may reject a wrong one, but note the reason. Re-run `tools/check.sh`, commit, and start the next round.
    - Stop when a round reports no findings or after round 3. Anything left unresolved goes in the PR's Risks section.
-8. **Push and open the PR.** Run `git push -u origin <branch>`, then `gh pr create --base main`. The PR body has these sections:
+8. **Pass all checks, then push and open the PR.** There is no CI, so this local run is the only gate.
+   - Commit everything, then run `git fetch origin` and `git merge origin/main`, so the checks cover the code as it will be after merging. If there are conflicts you can't resolve confidently, stop and ask.
+   - Run `tools/check.sh`. **Don't push or open a PR unless it passes** on the exact commit you're pushing, with `git status --porcelain` empty. If you change anything afterwards, commit and run it again.
+   - Never get it to pass by skipping, deleting or weakening a test, or by turning off a lint rule. If you can't fix a failure properly, stop and tell the user.
+
+   Then run `git push -u origin <branch>`, then `gh pr create --base main`. The PR body has these sections:
    - **Summary**: at a high level, how this changes the application for the user
    - **Changes**: the main files and modules touched
-   - **Testing**: tests added, `pytest` result, and anything that needs checking by hand
+   - **Testing**: tests added, the `tools/check.sh` result including any skipped tests, and anything that needs checking by hand
    - **Risks**: any effect on which files are moved or deleted, unresolved review findings, and assumptions made where the issue was ambiguous
    - `Closes #<n>`
 
