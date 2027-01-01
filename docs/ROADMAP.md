@@ -43,6 +43,7 @@ Ingest, detection, metrics, reject checks, scoring.
 | 22 | [#22](https://github.com/jmtrachy/photo-post/issues/22) | Metric: exposure (flag only) | [#12](https://github.com/jmtrachy/photo-post/issues/12) |
 | 23 | [#23](https://github.com/jmtrachy/photo-post/issues/23) | Total score and keep/cull recommendation (v1, hand-tuned) | [#18](https://github.com/jmtrachy/photo-post/issues/18), [#19](https://github.com/jmtrachy/photo-post/issues/19), [#20](https://github.com/jmtrachy/photo-post/issues/20), [#21](https://github.com/jmtrachy/photo-post/issues/21), [#22](https://github.com/jmtrachy/photo-post/issues/22) |
 | 24 | [#24](https://github.com/jmtrachy/photo-post/issues/24) | Within-burst ranking (v1 heuristic) | [#16](https://github.com/jmtrachy/photo-post/issues/16), [#23](https://github.com/jmtrachy/photo-post/issues/23) |
+| 25 | [#65](https://github.com/jmtrachy/photo-post/issues/65) | Review flags: subject cropped, back of head only, motion blur | [#14](https://github.com/jmtrachy/photo-post/issues/14), [#17](https://github.com/jmtrachy/photo-post/issues/17), [#18](https://github.com/jmtrachy/photo-post/issues/18), [#23](https://github.com/jmtrachy/photo-post/issues/23) |
 
 ## M2 · v1 Review UI
 
@@ -50,19 +51,19 @@ Local review app, keyboard flow, filmstrip, learning mode, team profiles.
 
 | # | Issue | Title | Depends on |
 |---|---|---|---|
-| 25 | [#25](https://github.com/jmtrachy/photo-post/issues/25) | Local review server and API | [#4](https://github.com/jmtrachy/photo-post/issues/4), [#23](https://github.com/jmtrachy/photo-post/issues/23) |
-| 26 | [#26](https://github.com/jmtrachy/photo-post/issues/26) | Single-photo review view | [#25](https://github.com/jmtrachy/photo-post/issues/25) |
-| 27 | [#27](https://github.com/jmtrachy/photo-post/issues/27) | Keyboard controls: agree-and-next, keep, cull, navigation | [#26](https://github.com/jmtrachy/photo-post/issues/26) |
-| 28 | [#28](https://github.com/jmtrachy/photo-post/issues/28) | Burst filmstrip with "duplicate" culls | [#24](https://github.com/jmtrachy/photo-post/issues/24), [#27](https://github.com/jmtrachy/photo-post/issues/27) |
-| 29 | [#29](https://github.com/jmtrachy/photo-post/issues/29) | Review state and resume | [#27](https://github.com/jmtrachy/photo-post/issues/27) |
-| 30 | [#30](https://github.com/jmtrachy/photo-post/issues/30) | Visual overlays: subject box, pose, sharpness heat map, AF point | [#26](https://github.com/jmtrachy/photo-post/issues/26), [#14](https://github.com/jmtrachy/photo-post/issues/14), [#18](https://github.com/jmtrachy/photo-post/issues/18) |
-| 31 | [#31](https://github.com/jmtrachy/photo-post/issues/31) | Learning mode: per-metric corrections | [#27](https://github.com/jmtrachy/photo-post/issues/27), [#11](https://github.com/jmtrachy/photo-post/issues/11) |
-| 32 | [#32](https://github.com/jmtrachy/photo-post/issues/32) | Auto-decide band | [#23](https://github.com/jmtrachy/photo-post/issues/23), [#29](https://github.com/jmtrachy/photo-post/issues/29) |
-| 33 | [#33](https://github.com/jmtrachy/photo-post/issues/33) | Grid view: filter by reason and bulk confirm | [#26](https://github.com/jmtrachy/photo-post/issues/26), [#29](https://github.com/jmtrachy/photo-post/issues/29) |
-| 34 | [#34](https://github.com/jmtrachy/photo-post/issues/34) | Review order options (including least-confident first) | [#29](https://github.com/jmtrachy/photo-post/issues/29) |
-| 35 | [#35](https://github.com/jmtrachy/photo-post/issues/35) | Spot-check auto decisions | [#32](https://github.com/jmtrachy/photo-post/issues/32), [#33](https://github.com/jmtrachy/photo-post/issues/33) |
-| 36 | [#36](https://github.com/jmtrachy/photo-post/issues/36) | Team profiles: kits and roster | [#4](https://github.com/jmtrachy/photo-post/issues/4), [#11](https://github.com/jmtrachy/photo-post/issues/11) |
-| 37 | [#37](https://github.com/jmtrachy/photo-post/issues/37) | Manual player tagging in the review UI | [#27](https://github.com/jmtrachy/photo-post/issues/27), [#36](https://github.com/jmtrachy/photo-post/issues/36) |
+| 26 | [#25](https://github.com/jmtrachy/photo-post/issues/25) | Local review server and API | [#4](https://github.com/jmtrachy/photo-post/issues/4), [#23](https://github.com/jmtrachy/photo-post/issues/23) |
+| 27 | [#26](https://github.com/jmtrachy/photo-post/issues/26) | Single-photo review view | [#25](https://github.com/jmtrachy/photo-post/issues/25) |
+| 28 | [#27](https://github.com/jmtrachy/photo-post/issues/27) | Keyboard controls: agree-and-next, keep, cull, navigation | [#26](https://github.com/jmtrachy/photo-post/issues/26) |
+| 29 | [#28](https://github.com/jmtrachy/photo-post/issues/28) | Burst filmstrip with "duplicate" culls | [#24](https://github.com/jmtrachy/photo-post/issues/24), [#27](https://github.com/jmtrachy/photo-post/issues/27) |
+| 30 | [#29](https://github.com/jmtrachy/photo-post/issues/29) | Review state and resume | [#27](https://github.com/jmtrachy/photo-post/issues/27) |
+| 31 | [#30](https://github.com/jmtrachy/photo-post/issues/30) | Visual overlays: subject box, pose, sharpness heat map, AF point | [#26](https://github.com/jmtrachy/photo-post/issues/26), [#14](https://github.com/jmtrachy/photo-post/issues/14), [#18](https://github.com/jmtrachy/photo-post/issues/18) |
+| 32 | [#31](https://github.com/jmtrachy/photo-post/issues/31) | Learning mode: per-metric corrections | [#27](https://github.com/jmtrachy/photo-post/issues/27), [#11](https://github.com/jmtrachy/photo-post/issues/11) |
+| 33 | [#32](https://github.com/jmtrachy/photo-post/issues/32) | Auto-decide band | [#23](https://github.com/jmtrachy/photo-post/issues/23), [#29](https://github.com/jmtrachy/photo-post/issues/29) |
+| 34 | [#33](https://github.com/jmtrachy/photo-post/issues/33) | Grid view: filter by reason and bulk confirm | [#26](https://github.com/jmtrachy/photo-post/issues/26), [#29](https://github.com/jmtrachy/photo-post/issues/29) |
+| 35 | [#34](https://github.com/jmtrachy/photo-post/issues/34) | Review order options (including least-confident first) | [#29](https://github.com/jmtrachy/photo-post/issues/29) |
+| 36 | [#35](https://github.com/jmtrachy/photo-post/issues/35) | Spot-check auto decisions | [#32](https://github.com/jmtrachy/photo-post/issues/32), [#33](https://github.com/jmtrachy/photo-post/issues/33) |
+| 37 | [#36](https://github.com/jmtrachy/photo-post/issues/36) | Team profiles: kits and roster | [#4](https://github.com/jmtrachy/photo-post/issues/4), [#11](https://github.com/jmtrachy/photo-post/issues/11) |
+| 38 | [#37](https://github.com/jmtrachy/photo-post/issues/37) | Manual player tagging in the review UI | [#27](https://github.com/jmtrachy/photo-post/issues/27), [#36](https://github.com/jmtrachy/photo-post/issues/36) |
 
 ## M3 · v1 Commit
 
@@ -70,9 +71,9 @@ Copy keepers/culled, naming, manifests.
 
 | # | Issue | Title | Depends on |
 |---|---|---|---|
-| 38 | [#38](https://github.com/jmtrachy/photo-post/issues/38) | Commit: copy keepers and culled files | [#29](https://github.com/jmtrachy/photo-post/issues/29) |
-| 39 | [#39](https://github.com/jmtrachy/photo-post/issues/39) | Output naming rules | [#37](https://github.com/jmtrachy/photo-post/issues/37), [#38](https://github.com/jmtrachy/photo-post/issues/38) |
-| 40 | [#40](https://github.com/jmtrachy/photo-post/issues/40) | Manifest in each output folder | [#39](https://github.com/jmtrachy/photo-post/issues/39) |
+| 39 | [#38](https://github.com/jmtrachy/photo-post/issues/38) | Commit: copy keepers and culled files | [#29](https://github.com/jmtrachy/photo-post/issues/29) |
+| 40 | [#39](https://github.com/jmtrachy/photo-post/issues/39) | Output naming rules | [#37](https://github.com/jmtrachy/photo-post/issues/37), [#38](https://github.com/jmtrachy/photo-post/issues/38) |
+| 41 | [#40](https://github.com/jmtrachy/photo-post/issues/40) | Manifest in each output folder | [#39](https://github.com/jmtrachy/photo-post/issues/39) |
 
 ## M4 · Trust phase & evaluation
 
@@ -80,9 +81,9 @@ Replay evaluation, error reports, versioning.
 
 | # | Issue | Title | Depends on |
 |---|---|---|---|
-| 41 | [#41](https://github.com/jmtrachy/photo-post/issues/41) | Replay evaluation harness | [#23](https://github.com/jmtrachy/photo-post/issues/23), [#29](https://github.com/jmtrachy/photo-post/issues/29) |
-| 42 | [#42](https://github.com/jmtrachy/photo-post/issues/42) | Error report: biggest disagreements | [#41](https://github.com/jmtrachy/photo-post/issues/41) |
-| 43 | [#43](https://github.com/jmtrachy/photo-post/issues/43) | Versioning and rollback for rules and learned models | [#23](https://github.com/jmtrachy/photo-post/issues/23) |
+| 42 | [#41](https://github.com/jmtrachy/photo-post/issues/41) | Replay evaluation harness | [#23](https://github.com/jmtrachy/photo-post/issues/23), [#29](https://github.com/jmtrachy/photo-post/issues/29) |
+| 43 | [#42](https://github.com/jmtrachy/photo-post/issues/42) | Error report: biggest disagreements | [#41](https://github.com/jmtrachy/photo-post/issues/41) |
+| 44 | [#43](https://github.com/jmtrachy/photo-post/issues/43) | Versioning and rollback for rules and learned models | [#23](https://github.com/jmtrachy/photo-post/issues/23) |
 
 ## M5 · Learning
 
@@ -90,11 +91,11 @@ Calibration, decision layer, burst ranker, taste model, retrain.
 
 | # | Issue | Title | Depends on |
 |---|---|---|---|
-| 44 | [#44](https://github.com/jmtrachy/photo-post/issues/44) | Learn metric calibration from learning-mode corrections | [#31](https://github.com/jmtrachy/photo-post/issues/31), [#41](https://github.com/jmtrachy/photo-post/issues/41), [#43](https://github.com/jmtrachy/photo-post/issues/43) |
-| 45 | [#45](https://github.com/jmtrachy/photo-post/issues/45) | Learn the decision layer from keep/cull decisions | [#41](https://github.com/jmtrachy/photo-post/issues/41), [#43](https://github.com/jmtrachy/photo-post/issues/43) |
-| 46 | [#46](https://github.com/jmtrachy/photo-post/issues/46) | Learn the within-burst ranker from duplicate culls | [#28](https://github.com/jmtrachy/photo-post/issues/28), [#41](https://github.com/jmtrachy/photo-post/issues/41), [#43](https://github.com/jmtrachy/photo-post/issues/43) |
-| 47 | [#47](https://github.com/jmtrachy/photo-post/issues/47) | Taste model on image embeddings | [#15](https://github.com/jmtrachy/photo-post/issues/15), [#45](https://github.com/jmtrachy/photo-post/issues/45) |
-| 48 | [#48](https://github.com/jmtrachy/photo-post/issues/48) | Retrain command: candidate → evaluate → promote | [#44](https://github.com/jmtrachy/photo-post/issues/44), [#45](https://github.com/jmtrachy/photo-post/issues/45), [#46](https://github.com/jmtrachy/photo-post/issues/46) |
+| 45 | [#44](https://github.com/jmtrachy/photo-post/issues/44) | Learn metric calibration from learning-mode corrections | [#31](https://github.com/jmtrachy/photo-post/issues/31), [#41](https://github.com/jmtrachy/photo-post/issues/41), [#43](https://github.com/jmtrachy/photo-post/issues/43) |
+| 46 | [#45](https://github.com/jmtrachy/photo-post/issues/45) | Learn the decision layer from keep/cull decisions | [#41](https://github.com/jmtrachy/photo-post/issues/41), [#43](https://github.com/jmtrachy/photo-post/issues/43) |
+| 47 | [#46](https://github.com/jmtrachy/photo-post/issues/46) | Learn the within-burst ranker from duplicate culls | [#28](https://github.com/jmtrachy/photo-post/issues/28), [#41](https://github.com/jmtrachy/photo-post/issues/41), [#43](https://github.com/jmtrachy/photo-post/issues/43) |
+| 48 | [#47](https://github.com/jmtrachy/photo-post/issues/47) | Taste model on image embeddings | [#15](https://github.com/jmtrachy/photo-post/issues/15), [#45](https://github.com/jmtrachy/photo-post/issues/45) |
+| 49 | [#48](https://github.com/jmtrachy/photo-post/issues/48) | Retrain command: candidate → evaluate → promote | [#44](https://github.com/jmtrachy/photo-post/issues/44), [#45](https://github.com/jmtrachy/photo-post/issues/45), [#46](https://github.com/jmtrachy/photo-post/issues/46) |
 
 ## M6 · v2 Team identification
 
@@ -102,9 +103,9 @@ Kit classification and team-based checks.
 
 | # | Issue | Title | Depends on |
 |---|---|---|---|
-| 49 | [#49](https://github.com/jmtrachy/photo-post/issues/49) | Jersey kit classifier (field + keeper) | [#14](https://github.com/jmtrachy/photo-post/issues/14), [#36](https://github.com/jmtrachy/photo-post/issues/36) |
-| 50 | [#50](https://github.com/jmtrachy/photo-post/issues/50) | Team as a signal: primary subject and "other team only" reject | [#49](https://github.com/jmtrachy/photo-post/issues/49), [#17](https://github.com/jmtrachy/photo-post/issues/17), [#23](https://github.com/jmtrachy/photo-post/issues/23) |
-| 51 | [#51](https://github.com/jmtrachy/photo-post/issues/51) | Per-team kit learning from confirmed crops | [#49](https://github.com/jmtrachy/photo-post/issues/49), [#48](https://github.com/jmtrachy/photo-post/issues/48) |
+| 50 | [#49](https://github.com/jmtrachy/photo-post/issues/49) | Jersey kit classifier (field + keeper) | [#14](https://github.com/jmtrachy/photo-post/issues/14), [#36](https://github.com/jmtrachy/photo-post/issues/36) |
+| 51 | [#50](https://github.com/jmtrachy/photo-post/issues/50) | Team as a signal: primary subject and "other team only" reject | [#49](https://github.com/jmtrachy/photo-post/issues/49), [#17](https://github.com/jmtrachy/photo-post/issues/17), [#23](https://github.com/jmtrachy/photo-post/issues/23) |
+| 52 | [#51](https://github.com/jmtrachy/photo-post/issues/51) | Per-team kit learning from confirmed crops | [#49](https://github.com/jmtrachy/photo-post/issues/49), [#48](https://github.com/jmtrachy/photo-post/issues/48) |
 
 ## M7 · v3 Player identification
 
@@ -112,15 +113,16 @@ Numbers, faces, identity fusion, opt-out, purge.
 
 | # | Issue | Title | Depends on |
 |---|---|---|---|
-| 52 | [#52](https://github.com/jmtrachy/photo-post/issues/52) | Jersey number recognition | [#14](https://github.com/jmtrachy/photo-post/issues/14), [#36](https://github.com/jmtrachy/photo-post/issues/36) |
-| 53 | [#53](https://github.com/jmtrachy/photo-post/issues/53) | Face enrollment and matching (local only) | [#14](https://github.com/jmtrachy/photo-post/issues/14), [#37](https://github.com/jmtrachy/photo-post/issues/37), [#36](https://github.com/jmtrachy/photo-post/issues/36) |
-| 54 | [#54](https://github.com/jmtrachy/photo-post/issues/54) | Identity fusion, burst propagation and confirm UI | [#52](https://github.com/jmtrachy/photo-post/issues/52), [#53](https://github.com/jmtrachy/photo-post/issues/53), [#28](https://github.com/jmtrachy/photo-post/issues/28) |
-| 55 | [#55](https://github.com/jmtrachy/photo-post/issues/55) | Opt-out players: automatic flag/exclude | [#54](https://github.com/jmtrachy/photo-post/issues/54) |
-| 56 | [#56](https://github.com/jmtrachy/photo-post/issues/56) | Purge face data per player or per season | [#53](https://github.com/jmtrachy/photo-post/issues/53) |
+| 53 | [#52](https://github.com/jmtrachy/photo-post/issues/52) | Jersey number recognition | [#14](https://github.com/jmtrachy/photo-post/issues/14), [#36](https://github.com/jmtrachy/photo-post/issues/36) |
+| 54 | [#53](https://github.com/jmtrachy/photo-post/issues/53) | Face enrollment and matching (local only) | [#14](https://github.com/jmtrachy/photo-post/issues/14), [#37](https://github.com/jmtrachy/photo-post/issues/37), [#36](https://github.com/jmtrachy/photo-post/issues/36) |
+| 55 | [#54](https://github.com/jmtrachy/photo-post/issues/54) | Identity fusion, burst propagation and confirm UI | [#52](https://github.com/jmtrachy/photo-post/issues/52), [#53](https://github.com/jmtrachy/photo-post/issues/53), [#28](https://github.com/jmtrachy/photo-post/issues/28) |
+| 56 | [#55](https://github.com/jmtrachy/photo-post/issues/55) | Opt-out players: automatic flag/exclude | [#54](https://github.com/jmtrachy/photo-post/issues/54) |
+| 57 | [#56](https://github.com/jmtrachy/photo-post/issues/56) | Purge face data per player or per season | [#53](https://github.com/jmtrachy/photo-post/issues/53) |
 
 ## Notes
 
-- **v1 done** = M0–M4 complete, then the 4–5 game trust phase in learning mode (band 0/100).
+- **v1 done** = M0–M4 complete and one real game taken from start to commit. The 4–5 game trust phase
+  in learning mode (band 0/100) follows, and is where accuracy is judged.
 - M5 (learning) only pays off once several games have been reviewed; the taste model ([#47](https://github.com/jmtrachy/photo-post/issues/47)) needs roughly 5–10.
 - [#37](https://github.com/jmtrachy/photo-post/issues/37) (manual player tagging) and [#36](https://github.com/jmtrachy/photo-post/issues/36) (team profiles) are in v1 because naming at commit needs them,
   and the tags become training data for v3 player identification.

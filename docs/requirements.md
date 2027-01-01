@@ -13,15 +13,16 @@ Questions to answer before building, roughly in order of how much each answer ch
 - [x] **1c.** Where files land after download, and whether that changes (local disk, external drive)
   - **Answer:** Files land locally, and the tool runs locally on the Mac. Not a web app for now; uploading ~50GB per game isn't acceptable.
   - *Design notes:* All analysis runs on-device (Apple Silicon GPU through `mps`/CoreML). The full-resolution files never leave the machine. Cache working data per game (downscaled previews, embeddings, scores), roughly 1–2GB, so re-runs and retraining don't re-read 50GB. Moving to a cloud setup later would only require syncing that small derived data, not the photos.
-  - *Still open:* internal disk or external drive? An external drive affects read speed and needs to handle the drive's path changing or the drive being unplugged.
+  - **Decided:** game folders are on the **internal disk**, so a folder's path identifies its game. External drives aren't supported specially: a drive that mounts under another name would look like a new folder.
+  - **Decided:** running the tool on a second copy of a game folder is rare or never, so file paths are stored once per photo, and the latest scan wins.
 - [x] **1d.** Sports/levels shot — soccer only, or also indoor sports with harder lighting?
   - **Answer:** Assume soccer only (mostly what's shot now).
   - *Design notes:* Outdoor field, daylight or stadium lights. Players are usually small in the frame at distance, so detection and sharpness run on player crops, not the whole frame. A ball near the subject is probably a useful "action" signal. Keep sport-specific logic separate so other sports can be added later without a rewrite.
 
 ## 2. What "good" means
-- [ ] **2a.** Hard rejects: missed focus, subject motion blur, subject cropped, back of head only, other team only — which are always rejects, and which have exceptions (e.g. a blurry goal celebration)?
-  - **Always reject — muscle ripple at foot strike:** Frames where the leg muscles are visibly rippling or jiggling from impact (the shock of a foot landing travels through the thigh/calf), making the legs look unflattering. Described as legs "vibrating" or looking "chopped." This is a frozen moment, not a technical blur defect.
-    - *Design notes:* Hard to detect directly, so treat it as a timing problem. Pose estimation (e.g. YOLO-pose) can estimate stride phase. Frames at or just after foot strike (planted foot under load) get penalized, and mid-stride or airborne frames are preferred. Within a burst this should be a strong ranking signal. A taste model trained on your rejects can also learn it from examples. Expect it to be one of the less reliable checks; a "review" flag may fit better than an automatic reject.
+- [x] **2a.** Hard rejects: missed focus, subject motion blur, subject cropped, back of head only, other team only — which are always rejects, and which have exceptions (e.g. a blurry goal celebration)?
+  - **Flag for review — muscle ripple at foot strike:** Frames where the leg muscles are visibly rippling or jiggling from impact (the shock of a foot landing travels through the thigh/calf), making the legs look unflattering. Described as legs "vibrating" or looking "chopped." This is a frozen moment, not a technical blur defect.
+    - *Design notes:* Hard to detect directly, so treat it as a timing problem. Pose estimation (e.g. YOLO-pose) can estimate stride phase. Frames at or just after foot strike (planted foot under load) get penalized, and mid-stride or airborne frames are preferred. Within a burst this should be a strong ranking signal. A taste model trained on your rejects can also learn it from examples. **Decided:** it's one of the less reliable checks, so it lowers the score and the rank within the burst, but never rejects a photo on its own. It could become a reject later if it proves accurate.
   - **Always reject — focus missed the primary subject:** The camera focused on something in front of or behind the main action instead of the intended player. A common case is a player or ref running between the camera and the subject.
     - *Two variants to handle:*
       1. **Focus landed elsewhere:** a foreground/background player or the background is sharp while the primary subject is soft.
@@ -29,7 +30,9 @@ Questions to answer before building, roughly in order of how much each answer ch
     - **Decision:** Focus on the blocking person/object is always a reject. A blocked shot with the subject still sharp is also a reject for v1. Possible later exception: a partial block (e.g. a line ref at the edge) where the players are still sharp and the shot could be cropped. Those may be worth keeping for a crop later.
     - *Design notes:* Give "blocked but subject sharp" its own label, separate from "focus on blocker," even though both are rejected in v1. Turning the exception on later (moving these to a "review / crop candidate" bucket) is then a config change, not a code change.
     - *Design notes:* The hard part is working out who the primary subject was meant to be. Candidate signals: the player tracked consistently across the burst, proximity to the ball, your team (from section 3), size/centering, and the AF point from the Nikon maker notes (see 1a). After that, compare the subject's crop sharpness against other people and the background; if something else is clearly sharper, it's a miss. A large, close, out-of-focus person covering the frame or the subject counts as blocked. With the shallow depth of field at f/2.8 and 200mm, the sharpness difference should usually be obvious, so this should be one of the more reliable checks.
-  - *Remaining for 2a:* subject cropped, back of head only, other team only, exposure (see 1b caveat), and any exceptions.
+  - **Always reject — other team only:** no player from your team is in the photo. This needs team identification, so it starts in v2.
+  - **Flag for review, never an automatic reject:** muscle ripple, subject cropped, back of head only, and subject motion blur. Exposure is also only flagged (1b).
+  - **Exceptions:** none in v1. A celebration gets no special treatment, but any rejected photo can still be kept during review.
 - [x] **2b.** Max keepers per burst — always one, sometimes two?
   - **Answer:** For now, keep every good frame in a burst. No cap.
   - *Design notes:* Each frame is judged against the reject rules on its own merits, not only against its burst-mates. Bursts are still grouped and ranked: the ranking sets the order frames are shown in during review (best first), and the burst grouping lets the review tool collapse or expand a burst. Store a "near-duplicate of best frame" score so a cap (e.g. top N per burst) can be added later as a setting. Trade-off: the candidate pile will be bigger than with one per burst, which affects 2c and 6a.
@@ -40,17 +43,20 @@ Questions to answer before building, roughly in order of how much each answer ch
   - **Clarified:** "10%" means removing about 10% and leaving 90%. The number itself is arbitrary; the point is **accuracy over completeness** to start. It's a rough expectation, not a quota. The tool should never force itself to reject 10%; thresholds are set for precision, and the reject rate is whatever comes out.
   - **Trust phase:** Run v1 on 4–5 games while double-checking all of its work, then start iterating on improvements.
     - *Design notes:* The trust phase needs (1) a clear way to review everything the tool rejected, with the **reason** for each reject shown; (2) one-click override of a reject or a keep; (3) logging of every override. Those overrides are the best training data the project will get, and they double as the accuracy measurement for 6a. Make sure the trust phase also keeps the full set of rejects (see 5a).
-- [ ] **2d.** Favor your team generally, specific players, or everyone equally? (Decides whether team ID is a filter or a feature)
+- [x] **2d.** Favor your team generally, specific players, or everyone equally? (Decides whether team ID is a filter or a feature)
+  - **Answer:** Your team generally. All of its players count the same.
+  - *Design notes:* Team ID is both: a filter for photos with only the other team (2a), and a signal when choosing the primary subject and scoring. It starts in v2.
 
 ## 3. Teams
 - [x] **3a.** Home and away jersey colors
-  - **Answer:** The app asks a few setup questions at the start of each run. One is "which team do you care about?" You specify that team's **field player** jersey color and **keeper** jersey color separately.
+  - **Answer:** The app asks a few setup questions at the start of each run. One is "which team do you care about?" You specify that team's **field player** jersey color and **keeper** jersey color separately, and the opponent's jersey color (3b).
   - **Later:** A "Teams" feature with saved team profiles (e.g. "MTA U16 Girls") that know each team's kits, so you pick from that team's few jersey colors instead of entering them each time.
   - *Design notes:*
     - The keeper wears a different kit, so the team classifier treats "our field kit" and "our keeper kit" as the same team. It must also avoid mixing up the opponent keeper's kit with ours.
     - Setup answers are saved with each run in the 7c store, so re-runs and the training history know which kits applied.
     - Team profiles can do more than store colors: each game's confirmed jersey crops can train that team's kit classifier, so recognition improves over the season. The same profile is the natural home for the roster (see 3c).
-- [ ] **3b.** Are opponent colors known ahead of time, or do they vary every game?
+- [x] **3b.** Are opponent colors known ahead of time, or do they vary every game?
+  - **Answer:** They're known before the run, so the setup questions ask for the opponent's jersey color.
 - [x] **3c.** Jersey-number recognition in scope now, or later for the labeling step?
   - **Answer:** Later, but high value. Goal: identify players by **jersey number and/or face** and label photos automatically. Today this is done by hand, renaming files like `isabel_01.jpg`.
   - *Design notes:*
@@ -62,7 +68,7 @@ Questions to answer before building, roughly in order of how much each answer ch
     - **Multiple players in one photo:**
       - **2–3 players** (usually celebrations or non-action shots): **one copy per player**, e.g. the same image exported as both `isabel_04.jpg` and `lauren_07.jpg`.
       - **Large part of the team:** named `team_xx.jpg` instead of per-player copies.
-      - *Design notes:* Store the photo once with a list of identified players. Copies are only created when exporting/uploading, so nothing is duplicated on disk or in the database. Numbering runs per player (and per `team`) within a game. **Format:** `name_xx.jpg` / `team_xx.jpg`, where `xx` is a sequence number zero-padded to two digits (`01`, `02`, … widening to three digits only if a set passes 99). Assumed to be a sequence number, not a jersey number; to confirm. The cutoff between "2–3 players" and "team shot" should be a setting. Proposed default: 4+ identified players = team shot; to confirm.
+      - *Design notes:* Store the photo once with a list of identified players. Copies are only created when exporting/uploading, so nothing is duplicated on disk or in the database. Numbering runs per player (and per `team`) within a game. **Format:** `name_xx.jpg` / `team_xx.jpg`, where `xx` is a sequence number zero-padded to two digits (`01`, `02`, … widening to three digits only if a set passes 99). It is a sequence number, not a jersey number. The cutoff between "2–3 players" and "team shot" is a setting. **Decided default:** 4+ identified players = team shot.
     - **Privacy:** Out of scope for now. Photos are deleted locally after a while, and the publishing tool makes it easy to remove players online. Families also get the process ahead of time and can opt their kids out.
     - *Opt-out feature (later):* mark opted-out players in the roster. Once identification works, any photo where an opted-out player is identified gets flagged or excluded automatically, so nothing depends on catching them by eye. Technical note: face embeddings and enrollment data in the 7c store persist across the season (that's what makes identification work) and are not removed when photos are deleted, so a per-player / per-season purge is worth having eventually.
 
@@ -73,23 +79,30 @@ Questions to answer before building, roughly in order of how much each answer ch
   - **Answer:** Never deletes. On commit it **copies** files into "keepers" and "culled" folders. Originals stay untouched.
 - [x] **4c.** How it runs: CLI after download, folder watcher, or small UI
   - **Answer:** Started on a folder ("execute on folder XYZ"), asks setup questions, analyzes, then opens a local review UI. See section 8.
-- [ ] **4d.** Acceptable runtime per game
+- [x] **4d.** Acceptable runtime per game
+  - **Answer:** Up to **30 minutes** for about 1,500 photos, from the end of the setup questions until review can start.
 
 ## 5. Learning
 - [ ] **5a.** Keep rejects from now on (move to a "rejected" folder instead of deleting) so the tool can learn from them?
-- [ ] **5b.** How many past games could be relabeled, if any
-- [ ] **5c.** Retrain automatically from final decisions, or only on demand?
+- [x] **5b.** How many past games could be relabeled, if any
+  - **Answer:** One for now. More will come from new games as they're shot.
+  - *Design notes:* One game is enough for an early accuracy check, but not for held-out evaluation or the taste model (9c).
+- [x] **5c.** Retrain automatically from final decisions, or only on demand?
+  - **Answer:** Only on demand.
 
 ## 6. Success criteria
-- [ ] **6a.** Acceptable keep recall (suggested ~95%) and acceptable candidate-pile size
-- [ ] **6b.** Definition of done for v1
+- [x] **6a.** Acceptable keep recall (suggested ~95%) and acceptable candidate-pile size
+  - **Answer:** At least **95% keep recall**: the tool wrongly rejects at most 5 of about 95 keepers per game. This is the limit, not the goal. The aim is still close to zero, and when unsure it doesn't reject (2c).
+  - There's no target for the size of the candidate pile. It's whatever is left after the rejects (2c).
+- [x] **6b.** Definition of done for v1
+  - **Answer:** The features work: milestones M0–M4 are built, and one real game has been taken from start to commit. Accuracy is judged afterwards, in the trust phase (2c), against the limit in 6a.
 
 ## 7. Tool mechanics (proposed)
 
 **James's description:** The tool analyzes a folder of images and stores metadata for every file it keeps or rejects, which can be pulled up later. Each photo gets a **rating from 0 to 100** (100 = amazing, no-doubt keeper; 0 = forgot to take off the lens cap). A preview shows the folder with each file's score, **sorted by rating**, and makes clear **why** the tool decided what it did.
 
 - **7a. Score vs. reject reasons.** Keep two things separate:
-  - **Reject flags:** discrete, named reasons from 2a (e.g. `focus_on_blocker`, `focus_behind_subject`, `subject_blocked`, `muscle_ripple`), each with a confidence. A hard reject caps the score low, but the *reason* is what you review.
+  - **Reject flags:** discrete, named reasons from 2a (e.g. `focus_on_blocker`, `focus_behind_subject`, `subject_blocked`), each with a confidence. Review flags (e.g. `muscle_ripple`) are stored the same way, but never reject a photo. A hard reject caps the score low, but the *reason* is what you review.
   - **Quality score (0–100):** an overall "how good is this frame" number, with its parts visible (subject sharpness, subject size/framing, action/timing, team, etc.).
   - Reason: a single number hides *why*. A sharp, well-framed shot with a ref blocking it and a dull but technically clean shot could both land at 40.
 - **7b. What the score means changes over time.** In v1 the score is a hand-built combination of checks, useful for sorting but not calibrated. Once there's training data (trust phase, 5a), it becomes a learned score where higher really does mean "more likely to be a James keeper." Every score records which rules/model version produced it, so runs can be compared.
@@ -133,8 +146,8 @@ Questions to answer before building, roughly in order of how much each answer ch
   - **Burst filmstrip (confirmed: very useful):** the photo's burst is shown as a filmstrip, replacing today's back-and-forth between files. Frames can be culled directly from the filmstrip.
     - **Cull reason "duplicate":** a frame culled because a sibling in the burst is better, not because it's bad on its own. This keeps "software rated it wrong" separate from "fine, but redundant."
     - *Notes:* This distinction matters for learning. "Duplicate" culls train the **within-burst ranker** (this frame is worse than that one). They don't teach the overall quality model that the frame is bad, so they won't drag down scores for good-but-redundant shots.
-  - [ ] **8c-i. OPEN:** Should individual metrics (focus, leg-muscle smoothness, …) be 0–100 or booleans?
-    - *Lean:* compute them as continuous values and show them as 0–100 bars with a visible **pass/fail line**. Booleans throw away information needed to tune thresholds and train, but the line still gives a yes/no answer at a glance.
+  - [x] **8c-i.** Should individual metrics (focus, leg-muscle smoothness, …) be 0–100 or booleans?
+    - **Answer:** 0–100. Compute them as continuous values and show them as 0–100 bars with a visible **pass/fail line**. Booleans throw away information needed to tune thresholds and train, but the line still gives a yes/no answer at a glance.
   - *Notes / concerns:*
     - **Reviewing all 1,500 one at a time is today's process with extra steps.** It's right for the trust phase (2c), but long term the UI needs (1) a **grid "bulk confirm" view** for high-confidence rejects, grouped by reason, and (2) a review order of **least confident first** so attention goes where the tool is unsure. One-at-a-time becomes the mode for the uncertain middle.
     - **Show the burst alongside** (a filmstrip of neighboring frames). Picking within a burst is a comparison, which is hard to do one photo at a time.

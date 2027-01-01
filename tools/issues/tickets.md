@@ -156,7 +156,7 @@ depends: T03, T05
 **Context:** The app asks about the game before analysis (§3a, §8a).
 
 **Scope**
-- Interactive prompts: team name, field kit color, keeper kit color, mode (learning / get it done), auto-cull and auto-keep thresholds.
+- Interactive prompts: team name, field kit color, keeper kit color, opponent kit color (§3b), mode (learning / get it done), auto-cull and auto-keep thresholds.
 - Pre-fill answers from the last run.
 - Learning mode forces the band to 0/100 (§9a).
 - Save answers to the run's config snapshot.
@@ -331,7 +331,7 @@ depends: T17, T18, T19, T20, T21
 
 **Scope**
 - Combine metric scores into a 0–100 total with hand-set weights stored in a versioned config.
-- Hard reject flags cap the score low.
+- Hard reject flags cap the score low. The rules config lists which reasons are hard rejects; every other flag is a review flag and never rejects a photo on its own (§2a).
 - Recommendation: keep / cull, with the list of reasons.
 - Record the rules version on every result (§7b).
 
@@ -366,6 +366,7 @@ depends: T04, T22
 
 **Acceptance criteria**
 - API covered by tests; server only listens on 127.0.0.1.
+- A ~1,500-photo game is ready for review within 30 minutes of the setup questions being answered, and the time each step took is logged (§4d).
 
 ### T25 | Single-photo review view
 milestone: M2
@@ -373,7 +374,7 @@ labels: area:ui, type:feature, phase:v1
 depends: T24
 
 **Scope**
-- Large photo with a side panel: total score, per-metric scores as 0–100 bars with a visible pass/fail line and color, keep/cull recommendation, reject reasons.
+- Large photo with a side panel: total score, per-metric scores as 0–100 bars with a visible pass/fail line and color, keep/cull recommendation, reject reasons, and review flags shown separately (§2a).
 - Proposed output name shown (§3c) once naming exists (T37).
 
 **Acceptance criteria**
@@ -476,7 +477,7 @@ depends: T25, T28
 **Context:** Reviewing every photo one at a time doesn't save time long term (§8c notes).
 
 **Scope**
-- Grid of thumbnails filtered by recommendation and/or reject reason (e.g. all `focus_elsewhere`).
+- Grid of thumbnails filtered by recommendation and/or reject reason or review flag (e.g. all `focus_elsewhere`).
 - Multi-select, bulk confirm, quick override of single items.
 
 **Acceptance criteria**
@@ -696,7 +697,7 @@ depends: T13, T47
 
 **Scope**
 - Torso crop from pose keypoints; classify kit as ours-field, ours-keeper, opponent, unknown.
-- Start with color matching against the run's kit colors; leave a hook for a learned classifier (T50).
+- Start with color matching against the run's kit colors, including the opponent's (§3b); leave a hook for a learned classifier (T50).
 
 **Acceptance criteria**
 - On a labelled sample, our players (incl. keeper) are identified with high precision.
@@ -707,8 +708,8 @@ labels: area:team-id, type:feature, phase:v2
 depends: T48, T14, T22
 
 **Scope**
-- Add team membership as a signal in primary-subject selection.
-- New check `opponent_only`: primary subject (and no other prominent subject) is on the other team.
+- Add team membership as a signal in primary-subject selection and in scoring (§2d).
+- New check `opponent_only`: no one in the photo is on our team, field or keeper, and the players are on the other team (§2a). A player whose kit is unknown may be ours, so it prevents the reject.
 - Conservative threshold.
 
 **Acceptance criteria**
@@ -808,3 +809,21 @@ depends:
 - [ ] §5c: retraining trigger (proposed: on demand)
 - [ ] §6a / §6b: success criteria and definition of done for v1
 - [ ] §8c-i: metrics as 0–100 vs booleans (lean: continuous with pass/fail line)
+
+### T57 | Review flags: subject cropped, back of head only, motion blur
+milestone: M1
+labels: area:analysis, type:feature, phase:v1
+depends: T13, T14, T17, T22
+
+**Context:** These three problems are flagged for review and never reject a photo on their own (§2a).
+
+**Scope**
+- `subject_cropped`: an important part of the primary subject is cut off by the edge of the frame.
+- `back_of_head`: the primary subject faces away and no face is visible.
+- `motion_blur`: the primary subject is blurred by movement rather than by missed focus.
+- Each is stored as its own flag with a confidence, and isn't in the list of hard rejects in T22.
+
+**Acceptance criteria**
+- The three flags are distinct in the DB.
+- A test asserts that none of them can produce a reject on its own.
+- Spot-checked on a sample of real photos; limitations documented.

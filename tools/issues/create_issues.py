@@ -261,7 +261,8 @@ def write_roadmap(tickets, order, num, out_path, repo):
     lines += [
         "## Notes",
         "",
-        "- **v1 done** = M0–M4 complete, then the 4–5 game trust phase in learning mode (band 0/100).",
+        "- **v1 done** = M0–M4 complete and one real game taken from start to commit. The 4–5 game trust phase",
+        "  in learning mode (band 0/100) follows, and is where accuracy is judged.",
         "- M5 (learning) only pays off once several games have been reviewed; the taste model (T45) needs roughly 5–10.",
         "- `T35` (manual player tagging) and `T47` (team profiles) are in v1 because naming at commit needs them,",
         "  and the tags become training data for v3 player identification.",
