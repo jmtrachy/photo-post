@@ -1,1 +1,0 @@
-# Runtime dependencies, pinned (e.g. Pillow==11.0.0). None yet: prep_photos.py only uses the standard library.
