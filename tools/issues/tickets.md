@@ -156,7 +156,7 @@ depends: T03, T05
 **Context:** The app asks about the game before analysis (§3a, §8a).
 
 **Scope**
-- Interactive prompts: team name, field kit color, keeper kit color, mode (learning / get it done), auto-cull and auto-keep thresholds.
+- Interactive prompts: team name, field kit color, keeper kit color, opponent kit color (§3b), mode (learning / get it done), auto-cull and auto-keep thresholds.
 - Pre-fill answers from the last run.
 - Learning mode forces the band to 0/100 (§9a).
 - Save answers to the run's config snapshot.
@@ -696,7 +696,7 @@ depends: T13, T47
 
 **Scope**
 - Torso crop from pose keypoints; classify kit as ours-field, ours-keeper, opponent, unknown.
-- Start with color matching against the run's kit colors; leave a hook for a learned classifier (T50).
+- Start with color matching against the run's kit colors, including the opponent's (§3b); leave a hook for a learned classifier (T50).
 
 **Acceptance criteria**
 - On a labelled sample, our players (incl. keeper) are identified with high precision.
@@ -808,3 +808,21 @@ depends:
 - [ ] §5c: retraining trigger (proposed: on demand)
 - [ ] §6a / §6b: success criteria and definition of done for v1
 - [ ] §8c-i: metrics as 0–100 vs booleans (lean: continuous with pass/fail line)
+
+### T57 | Review flags: subject cropped, back of head only, motion blur
+milestone: M1
+labels: area:analysis, type:feature, phase:v1
+depends: T13, T14, T17
+
+**Context:** These three problems are flagged for review and never reject a photo on their own (§2a).
+
+**Scope**
+- `subject_cropped`: an important part of the primary subject is cut off by the edge of the frame.
+- `back_of_head`: the primary subject faces away and no face is visible.
+- `motion_blur`: the primary subject is blurred by movement rather than by missed focus.
+- Each is stored as its own flag with a confidence, and is never treated as a hard reject.
+
+**Acceptance criteria**
+- The three flags are distinct in the DB.
+- A test asserts that none of them can produce a reject on its own.
+- Spot-checked on a sample of real photos; limitations documented.
