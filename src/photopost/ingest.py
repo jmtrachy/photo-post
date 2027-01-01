@@ -5,6 +5,7 @@ Photo files are only ever read here.
 
 import hashlib
 import os
+import unicodedata
 from collections import Counter
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -72,7 +73,9 @@ def find_shots(folder: Path) -> list[Shot]:
     """Pair the NEF and JPG files in a folder by name, ignoring capitalization."""
     found: dict[tuple[str, str], list[Path]] = {}
     for path in _photo_files(folder):
-        found.setdefault((path.stem.casefold(), path.suffix.lower()), []).append(path)
+        # The same accented letter can be stored in two ways. NFC makes them equal.
+        name = unicodedata.normalize("NFC", path.stem).casefold()
+        found.setdefault((name, path.suffix.lower()), []).append(path)
 
     clashes = [paths for _, paths in sorted(found.items()) if len(paths) > 1]
     if clashes:

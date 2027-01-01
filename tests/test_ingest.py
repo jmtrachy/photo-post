@@ -64,6 +64,11 @@ def test_capitalization_is_ignored(game):
     ]
 
 
+def test_accents_stored_in_different_ways_still_pair(game):
+    add(game, "NEFs/caf\u00e9.NEF", "JPGs/cafe\u0301.JPG")
+    assert [shot.kind for shot in find_shots(game)] == ["NEF+JPG"]
+
+
 def test_only_the_last_extension_is_dropped_from_the_name(game):
     add(game, "DSC_1.NEF", "DSC_1.edited.JPG")
     assert [shot.kind for shot in find_shots(game)] == ["NEF only", "JPG only"]
