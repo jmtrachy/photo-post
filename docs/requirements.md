@@ -134,6 +134,7 @@ Questions to answer before building, roughly in order of how much each answer ch
 
 - **8a. Start:** "Execute on folder XYZ." The tool first asks about the game: which team, field/keeper jersey colors, etc. (see 3a).
   - *Notes:* Pre-fill with the last game's answers (and later from team profiles). Detection, sharpness and burst grouping don't depend on team colors, so they can start while the questions are being answered.
+  - **Decided:** each game folder has one run. Running the folder again continues it without asking, goes through every step, and reuses what's already stored for each photo.
 - **8b. Analyze:** The tool runs its initial analysis over the folder.
 - **8b-ii. Auto-decide band:** A setting (asked at setup, remembered between runs) with two thresholds: below the **auto-cull** score a photo is culled without review, above the **auto-keep** score it's kept without review (e.g. <10 cull, >90 keep). Only photos in between go to review.
   - **Plan:** Start at **0 / 100** (review everything) for the first games, then tighten the band as trust grows.

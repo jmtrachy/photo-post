@@ -93,41 +93,17 @@ def real_path(folder: Path) -> Path:
 
 
 def _start_or_resume(store: Store, game_folder: Path) -> Run:
+    """Return the folder's run. Each game folder has one, used every time."""
     # One transaction, so that two commands at once can't both create a run.
     with store.transaction():
-        existing = store.find_run(game_folder)
-        if existing is None:
-            return _create_run(store, game_folder)
-
-    started = existing.created_at.astimezone()
-    print(f"{game_folder} already has run {existing.id}, started {started:%Y-%m-%d}.")
-    if _confirm("Resume it?"):
-        print(f"Resuming run {existing.id}.")
-        return existing
-    return _create_run(store, game_folder)
-
-
-def _create_run(store: Store, game_folder: Path) -> Run:
-    run = store.create_run(game_folder, {})  # the setup questions fill in the config
-    print(f"Started run {run.id} on {game_folder}.")
+        run = store.find_run(game_folder)
+        if run is not None:
+            started = run.created_at.astimezone()
+            print(f"Continuing {game_folder}, started {started:%Y-%m-%d}.")
+            return run
+        run = store.create_run(game_folder, {})  # the setup questions fill this in
+    print(f"Started {game_folder}.")
     return run
-
-
-def _confirm(question: str) -> bool:
-    """Ask a yes/no question. Enter, or having no one to ask, means yes."""
-    if sys.stdin is None:  # started with its input closed
-        return True
-    while True:
-        try:
-            answer = input(f"{question} [Y/n] ").strip().lower()
-        except EOFError:
-            print()
-            return True
-        if answer in ("", "y", "yes"):
-            return True
-        if answer in ("n", "no"):
-            return False
-        print("Please answer y or n.")
 
 
 def _folder(text: str) -> Path:
