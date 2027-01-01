@@ -3,6 +3,7 @@
 import argparse
 import fcntl
 import os
+import sqlite3
 import sys
 from collections.abc import Callable, Sequence
 from importlib.metadata import version
@@ -42,6 +43,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
         run_folder(options.folder, load_settings(), STEPS)
     except (CommandError, ConfigError, StoreError) as error:
         print(f"photopost: {error}", file=sys.stderr)
+        return 1
+    except sqlite3.OperationalError as error:  # locked by another program, disk full
+        print(f"photopost: The database can't be used: {error}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         print("\nStopped. Run the same command again to continue.", file=sys.stderr)
@@ -107,6 +111,8 @@ def _create_run(store: Store, game_folder: Path) -> Run:
 
 def _confirm(question: str) -> bool:
     """Ask a yes/no question. Enter, or having no one to ask, means yes."""
+    if sys.stdin is None:  # started with its input closed
+        return True
     while True:
         try:
             answer = input(f"{question} [Y/n] ").strip().lower()
@@ -118,6 +124,13 @@ def _confirm(question: str) -> bool:
         if answer in ("n", "no"):
             return False
         print("Please answer y or n.")
+
+
+def _folder(text: str) -> Path:
+    # Path("") is the current folder, so an unset shell variable would run there.
+    if not text.strip():
+        raise argparse.ArgumentTypeError("the folder can't be empty")
+    return Path(text)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -134,5 +147,5 @@ def _parser() -> argparse.ArgumentParser:
         help="start or resume a run on a game folder",
         description="Start a run on a game folder, or resume the one it has.",
     )
-    run.add_argument("folder", type=Path, help="the folder with the game's photos")
+    run.add_argument("folder", type=_folder, help="the folder with the game's photos")
     return parser

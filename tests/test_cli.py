@@ -1,4 +1,5 @@
 import sqlite3
+import sys
 from importlib.metadata import entry_points, version
 
 import pytest
@@ -97,6 +98,13 @@ def test_resumes_when_there_is_no_one_to_ask(home, game, monkeypatch):
     assert len(saved_runs(home)) == 1
 
 
+def test_resumes_when_input_is_closed(home, game, monkeypatch):
+    monkeypatch.setattr(sys, "stdin", None)
+    cli.main(["run", str(game)])
+    assert cli.main(["run", str(game)]) == 0
+    assert len(saved_runs(home)) == 1
+
+
 def test_declining_to_resume_starts_a_new_run(home, game, answer):
     cli.main(["run", str(game)])
     answer("what?", "n")
@@ -139,6 +147,15 @@ def test_missing_folder(home, tmp_path, capsys):
     assert list(home.iterdir()) == []
 
 
+@pytest.mark.parametrize("folder", ["", " "])
+def test_empty_folder_is_not_the_current_one(home, folder, capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(["run", folder])
+    assert exit_info.value.code == 2
+    assert "can't be empty" in capsys.readouterr().err
+    assert list(home.iterdir()) == []
+
+
 def test_file_instead_of_a_folder(tmp_path, capsys):
     file = tmp_path / "photo.JPG"
     file.touch()
@@ -159,6 +176,15 @@ def test_unreadable_database_is_reported(home, game, capsys):
     (data / "photopost.db").write_text("not a database, just some text " * 100)
     assert cli.main(["run", str(game)]) == 1
     assert "Can't open the database" in capsys.readouterr().err
+
+
+def test_locked_database_is_reported(home, game, monkeypatch, capsys):
+    def locked(*_):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(Store, "create_run", locked)
+    assert cli.main(["run", str(game)]) == 1
+    assert "database is locked" in capsys.readouterr().err
 
 
 def test_database_is_kept_in_the_data_dir_setting(tmp_path, game, answer):
