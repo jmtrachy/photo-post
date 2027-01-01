@@ -207,18 +207,22 @@ def test_unreadable_file_is_skipped_with_a_warning(store, run, game, capsys):
 
 
 def test_read_error_while_hashing_is_a_warning(store, run, game, capsys, monkeypatch):
-    add(game, "DSC_1.JPG", "DSC_2.JPG")
-    real_hash = ingest._try_hash
+    add(game, "DSC_1.JPG", "DSC_2.JPG", "DSC_3.JPG", "DSC_3.NEF")
+    real_hash = ingest._hash_file
 
     def failing(path):
-        return OSError("bad disk") if path.name == "DSC_1.JPG" else real_hash(path)
+        if path.name in ("DSC_1.JPG", "DSC_3.JPG"):
+            raise OSError("bad disk")
+        return real_hash(path)
 
-    monkeypatch.setattr(ingest, "_try_hash", failing)
+    monkeypatch.setattr(ingest, "_hash_file", failing)
     ingest_photos(store, run)
     assert "DSC_1.JPG can't be read, so it was skipped: bad disk" in (
         capsys.readouterr().out
     )
-    assert len(store.list_photos(run.id)) == 1
+    # The NEF of the pair is still good, so the photo stays in the run.
+    files = {(p.jpg_path, p.nef_path) for p in store.list_photos(run.id)}
+    assert files == {(game / "DSC_2.JPG", None), (None, game / "DSC_3.NEF")}
 
 
 def test_nothing_readable_is_an_error(store, run, game):
@@ -237,6 +241,15 @@ def test_exact_copies_count_once_and_the_one_with_a_nef_wins(store, run, game, c
     [photo] = store.list_photos(run.id)
     assert photo.jpg_path == game / "DSC_2.JPG"
     assert "DSC_1 copy.JPG is an exact copy of DSC_2.JPG" in capsys.readouterr().out
+
+
+def test_skipped_copy_names_its_nef_too(store, run, game, capsys):
+    add(game, "DSC_1.JPG", "DSC_1.NEF", "DSC_2.NEF")
+    (game / "DSC_2.JPG").write_bytes((game / "DSC_1.JPG").read_bytes())
+    ingest_photos(store, run)
+    assert (
+        "DSC_2.JPG is an exact copy of DSC_1.JPG, so it and DSC_2.NEF were skipped"
+    ) in capsys.readouterr().out
 
 
 # Output

@@ -139,14 +139,11 @@ def _hash_shots(shots: list[Shot], warnings: list[str]) -> list[tuple[str, Shot]
     hashed = []
     pool = ThreadPoolExecutor(HASH_THREADS)
     try:
-        results = pool.map(_try_hash, [shot.jpg or shot.nef for shot in shots])
-        for done, (shot, result) in enumerate(
-            zip(shots, results, strict=True), start=1
-        ):
-            if isinstance(result, OSError):
-                warnings.append(_unreadable(shot.jpg or shot.nef, result))
-            else:
-                hashed.append((result, shot))
+        results = pool.map(_hash_shot, shots)
+        for done, (content_hash, shot, problems) in enumerate(results, start=1):
+            warnings += problems
+            if content_hash:
+                hashed.append((content_hash, shot))
             if done % PROGRESS_INTERVAL == 0 and done < len(shots):
                 _say(f"Read {done:,} of {_count(len(shots))}")
     finally:
@@ -154,12 +151,28 @@ def _hash_shots(shots: list[Shot], warnings: list[str]) -> list[tuple[str, Shot]
     return hashed
 
 
-def _try_hash(path: Path) -> str | OSError:
-    try:
-        with path.open("rb") as file:
-            return hashlib.file_digest(file, "sha256").hexdigest()
-    except OSError as error:
-        return error
+def _hash_shot(shot: Shot) -> tuple[str | None, Shot, list[str]]:
+    """Hash the JPG, or the NEF if there's no JPG or reading it fails.
+
+    Returns the hash, the shot without any file that failed, and the problems.
+    """
+    problems = []
+    if shot.jpg:
+        try:
+            return _hash_file(shot.jpg), shot, problems
+        except OSError as error:
+            problems.append(_unreadable(shot.jpg, error))
+    if shot.nef:
+        try:
+            return _hash_file(shot.nef), Shot(nef=shot.nef), problems
+        except OSError as error:
+            problems.append(_unreadable(shot.nef, error))
+    return None, Shot(), problems
+
+
+def _hash_file(path: Path) -> str:
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
 
 
 def _without_copies(
@@ -170,8 +183,11 @@ def _without_copies(
     for content_hash, shot in sorted(hashed, key=lambda item: item[1].nef is None):
         if content_hash in kept:
             copy, original = (s.jpg or s.nef for s in (shot, kept[content_hash]))
+            skipped = (
+                f"it and {shot.nef.name} were" if shot.jpg and shot.nef else "it was"
+            )
             warnings.append(
-                f"{copy.name} is an exact copy of {original.name}, so it was skipped"
+                f"{copy.name} is an exact copy of {original.name}, so {skipped} skipped"
             )
         else:
             kept[content_hash] = shot
