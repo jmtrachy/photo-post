@@ -274,6 +274,8 @@ def write_roadmap(tickets, order, num, out_path, repo):
             ),
             text,
         )
+    # GitHub doesn't turn #123 into a link inside a file, so write the links out.
+    text = re.sub(r"`?#(\d+)`?", rf"[#\1](https://github.com/{repo}/issues/\1)", text)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(text)
     print(f"roadmap written: {out_path}")
