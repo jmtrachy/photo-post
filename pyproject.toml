@@ -14,8 +14,8 @@ build-backend = "hatchling.build"
 testpaths = ["tests"]
 addopts = "--strict-markers"
 markers = [
-    "slow: needs ML models (skipped in CI)",
-    "photos: needs real photos (skipped in CI)",
+    "slow: needs ML models",
+    "photos: needs sample copies of real photos",
 ]
 
 [dependency-groups]

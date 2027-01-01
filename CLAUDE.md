@@ -16,7 +16,8 @@ A local macOS tool that culls, scores and names post-game soccer photos (Nikon Z
 - Python 3.12+, managed with `uv`. Lint/format with `ruff`, test with `pytest`.
 - Target: macOS on Apple Silicon. Use the `mps` GPU backend where available, with a CPU fallback.
 - Everything runs locally. Photos never leave the machine; no cloud services.
-- Tests that need ML models or real photos are marked `slow` / `photos` and skipped in CI.
+- No CI: `tools/check.sh` runs lint, format check and all tests locally, and must pass before a PR is opened.
+- Tests that need ML models or real photos are marked `slow` / `photos`. They run locally with the rest. `photos` tests use only copies of photos, and skip themselves if the sample photos aren't there.
 
 ## Rules that are easy to get wrong
 - **Never modify or delete original photos.** Commit only copies (§4b, §8e).
