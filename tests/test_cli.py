@@ -64,12 +64,13 @@ def test_first_run_is_created_and_logs_each_step(home, game, capsys):
     output = capsys.readouterr().out
     assert f"Started {game.resolve()}" in output
     for line in (
-        "[1/5] Setup questions",
-        "[2/5] Ingest photos",
+        "[1/6] Setup questions",
+        "[2/6] Ingest photos",
         "1 photo (JPG only)",
-        "[3/5] Read camera data",
-        "[4/5] Analyze photos",
-        "[5/5] Review",
+        "[3/6] Read camera data",
+        "[4/6] Build previews",
+        "[5/6] Analyze photos",
+        "[6/6] Review",
     ):
         assert line in output
 
@@ -82,7 +83,7 @@ def test_second_run_continues_the_first(home, game, capsys):
     assert len(saved_runs(home)) == 1
     output = capsys.readouterr().out
     assert f"Continuing {game.resolve()}" in output
-    assert "[5/5] Review" in output
+    assert "[6/6] Review" in output
 
 
 def test_latest_run_is_used_if_a_folder_already_has_several(home, game):

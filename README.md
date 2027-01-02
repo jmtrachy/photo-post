@@ -28,7 +28,9 @@ uv run photopost run <folder>
 
 This starts a run on a folder of game photos. Run it again on the same folder to continue: it goes through every step again, picks up new or changed files, and reuses what it already knows about each photo.
 
-It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` subfolders, and ignores any other subfolder. Files with the same name are one photo, and a photo can have just one of the two. It then reads each photo's camera data, such as the capture time and shutter speed. Your photo files are only read, never changed.
+It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` subfolders, and ignores any other subfolder. Files with the same name are one photo, and a photo can have just one of the two. It then reads each photo's camera data, such as the capture time and shutter speed, and builds a smaller preview of each photo. Your photo files are only read, never changed.
+
+Previews are kept in `previews` inside the data folder (see [Settings](#settings)) and reused the next time. They take up roughly 1–3 GB per game.
 
 The setup questions, analysis and review aren't built yet.
 

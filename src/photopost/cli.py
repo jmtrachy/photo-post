@@ -12,6 +12,7 @@ from pathlib import Path
 from photopost.config import ConfigError, Settings, load_settings
 from photopost.exif import ExifError, check_exiftool, read_camera_data
 from photopost.ingest import IngestError, ingest_photos
+from photopost.previews import PreviewError, build_previews
 from photopost.store import Run, Store, StoreError
 
 DATABASE_NAME = "photopost.db"  # inside the data_dir setting
@@ -34,6 +35,7 @@ STEPS: tuple[tuple[str, Step], ...] = (
     ("Setup questions", _not_built_yet),
     ("Ingest photos", ingest_photos),
     ("Read camera data", read_camera_data),
+    ("Build previews", build_previews),
     ("Analyze photos", _not_built_yet),
     ("Review", _not_built_yet),
 )
@@ -44,7 +46,14 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = _parser().parse_args(arguments)
     try:
         run_folder(options.folder, load_settings(), STEPS)
-    except (CommandError, ConfigError, ExifError, IngestError, StoreError) as error:
+    except (
+        CommandError,
+        ConfigError,
+        ExifError,
+        IngestError,
+        PreviewError,
+        StoreError,
+    ) as error:
         print(f"photopost: {error}", file=sys.stderr)
         return 1
     except sqlite3.OperationalError as error:  # locked by another program, disk full
