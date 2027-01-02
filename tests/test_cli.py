@@ -26,9 +26,16 @@ def game(tmp_path):
 
 
 @pytest.fixture(autouse=True)
-def no_questions(monkeypatch):
-    """Fail if anything is asked."""
-    monkeypatch.setattr("builtins.input", lambda _: pytest.fail("asked a question"))
+def questions(monkeypatch):
+    """Answer every setup question, and return the ones that were asked."""
+    asked = []
+
+    def answer(question):
+        asked.append(question.strip())
+        return "learning" if "Mode" in question else "navy"
+
+    monkeypatch.setattr("builtins.input", answer)
+    return asked
 
 
 def saved_runs(home):
@@ -75,15 +82,38 @@ def test_first_run_is_created_and_logs_each_step(home, game, capsys):
         assert line in output
 
 
-def test_second_run_continues_the_first(home, game, capsys):
+def test_second_run_continues_the_first(home, game, questions, capsys):
     cli.main(["run", str(game)])
+    assert questions
+    questions.clear()
     capsys.readouterr()
     assert cli.main(["run", str(game)]) == 0
+    assert questions == []
 
     assert len(saved_runs(home)) == 1
     output = capsys.readouterr().out
     assert f"Continuing {game.resolve()}" in output
+    assert "Opponent's kit: navy" in output
     assert "[6/6] Review" in output
+
+
+def test_setup_option_asks_again(home, game, questions):
+    cli.main(["run", str(game)])
+    first_time = len(questions)
+    assert cli.main(["run", str(game), "--setup"]) == 0
+    assert len(questions) == 2 * first_time
+    assert len(saved_runs(home)) == 1
+
+
+def test_unanswered_questions_are_reported(home, game, monkeypatch, capsys):
+    def no_terminal(_):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", no_terminal)
+    assert cli.main(["run", str(game)]) == 1
+    output = capsys.readouterr()
+    assert "no answers were saved" in output.err
+    assert "Ingest photos" not in output.out
 
 
 def test_latest_run_is_used_if_a_folder_already_has_several(home, game):

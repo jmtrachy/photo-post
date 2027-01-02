@@ -63,6 +63,7 @@ class RunConfig:
     team_name: str
     field_kit_color: str
     keeper_kit_color: str
+    opponent_kit_color: str
     mode: Mode
     auto_cull_threshold: int = DEFAULT_AUTO_CULL_THRESHOLD
     auto_keep_threshold: int = DEFAULT_AUTO_KEEP_THRESHOLD
@@ -72,7 +73,12 @@ class RunConfig:
         game_folder = _to_path("game_folder", self.game_folder).absolute()
         object.__setattr__(self, "game_folder", game_folder)
 
-        for name in ("team_name", "field_kit_color", "keeper_kit_color"):
+        for name in (
+            "team_name",
+            "field_kit_color",
+            "keeper_kit_color",
+            "opponent_kit_color",
+        ):
             object.__setattr__(self, name, _to_text(name, getattr(self, name)))
 
         try:
