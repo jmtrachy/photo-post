@@ -2,6 +2,8 @@
 
 const PRELOAD_AHEAD = 4;
 const PRELOAD_BEHIND = 2;
+const NO_IMAGE =
+  "No preview to show. This photo may not have one, or photopost may have stopped.";
 
 const KEEP = { decision: "keep" };
 const CULL = { decision: "cull" };
@@ -176,7 +178,7 @@ function preload() {
 function showImage(photo) {
   const image = images.get(photo.hash);
   element("photo").replaceChildren(
-    image.dataset.failed ? text("p", "This photo has no preview.") : image,
+    image.dataset.failed ? text("p", NO_IMAGE) : image,
   );
 }
 
