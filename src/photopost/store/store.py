@@ -364,6 +364,27 @@ class Store:
             for row in rows
         ]
 
+    def mark_finished(self, photo_hash: str, producer_version: str) -> None:
+        """Record that a check is done with a photo, even if it found nothing."""
+        self._db.execute(
+            "INSERT INTO finished_checks (photo_hash, producer_version, finished_at) "
+            "VALUES (?, ?, ?) "
+            "ON CONFLICT (photo_hash, producer_version) DO UPDATE SET "
+            "finished_at = excluded.finished_at",
+            (photo_hash, producer_version, _now()),
+        )
+
+    def list_finished(self, run_id: int, producer_version: str) -> set[str]:
+        """Return the photos in a run that a check is done with."""
+        rows = self._all(
+            "SELECT f.photo_hash FROM finished_checks AS f "
+            "JOIN run_photos AS r ON r.photo_hash = f.photo_hash "
+            "WHERE r.run_id = ? AND f.producer_version = ?",
+            run_id,
+            producer_version,
+        )
+        return {row["photo_hash"] for row in rows}
+
     def save_machine_decision(self, photo_hash: str, decision: MachineDecision) -> None:
         """Save a recommendation, replacing one from the same rules version."""
         self._db.execute(

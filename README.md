@@ -55,7 +55,7 @@ Last, it opens a page in your browser to review the photos, one at a time in sho
 
 Each decision is saved right away, and marking a photo only records the decision. Nothing is moved, copied or deleted. Press Ctrl-C in the terminal when you're finished, and run the same command again to continue later. The page is only available on your Mac, while the command is running.
 
-The analysis isn't built yet.
+The step that analyzes photos doesn't have any checks yet.
 
 `uv run photopost --version` shows the installed version.
 

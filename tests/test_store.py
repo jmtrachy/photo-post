@@ -112,6 +112,16 @@ def test_runs_are_listed_with_the_last_changed_first(store, run):
     assert [r.id for r in store.list_runs()] == [run.id, third.id, second.id]
 
 
+def test_finished_checks_are_listed_per_run_and_version(store, run, photo):
+    other = store.create_run(Path("/games/other"), {})
+    store.save_photo(other.id, make_photo("b"))
+    for photo_hash in (photo, photo, "b"):  # marking twice is fine
+        store.mark_finished(photo_hash, "sharpness 1")
+
+    assert store.list_finished(run.id, "sharpness 1") == {photo}
+    assert store.list_finished(run.id, "sharpness 2") == set()
+
+
 def test_data_survives_reopening(db_path):
     with Store(db_path) as store:
         run = store.create_run(GAME, {})

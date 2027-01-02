@@ -141,6 +141,9 @@ Questions to answer before building, roughly in order of how much each answer ch
   - **Decided:** each game folder has one run. Running the folder again continues it without asking, goes through every step, and reuses what's already stored for each photo.
   - **Decided:** a game is asked the setup questions once, and later runs show its answers. `photopost run <folder> --setup` asks again, to change them. Answers are pre-filled from the same game, or else from the game answered most recently. Learning mode doesn't ask for the auto-decide thresholds, since its band is always 0/100 (9a).
 - **8b. Analyze:** The tool runs its initial analysis over the folder.
+  - **Decided:** each check has a version, and its results are kept until that version changes. Then it and every check that uses its results are redone, and nothing else. Older versions' results are kept, so they can be compared.
+  - **Decided:** a check's flags are for review only, unless the check declares that they can reject a photo.
+  - **Decided:** a photo that a check fails on is reported and tried again on the next run. The other photos carry on.
 - **8b-ii. Auto-decide band:** A setting (asked at setup, remembered between runs) with two thresholds: below the **auto-cull** score a photo is culled without review, above the **auto-keep** score it's kept without review (e.g. <10 cull, >90 keep). Only photos in between go to review.
   - **Plan:** Start at **0 / 100** (review everything) for the first games, then tighten the band as trust grows.
   - *Notes:*

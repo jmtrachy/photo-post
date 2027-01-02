@@ -10,6 +10,7 @@ from functools import partial
 from importlib.metadata import version
 from pathlib import Path
 
+from photopost.analysis import analyze_photos
 from photopost.config import ConfigError, Settings, load_settings
 from photopost.exif import ExifError, check_exiftool, read_camera_data
 from photopost.ingest import IngestError, ingest_photos
@@ -29,17 +30,13 @@ class CommandError(Exception):
 type Step = Callable[[Store, Run], None]
 
 
-def _not_built_yet(store: Store, run: Run) -> None:
-    print("      Not built yet, skipping.")
-
-
 # The steps after the setup questions. Every step runs again on resume, so each
 # must skip work that's already done.
 STEPS: tuple[tuple[str, Step], ...] = (
     ("Ingest photos", ingest_photos),
     ("Read camera data", read_camera_data),
     ("Build previews", build_previews),
-    ("Analyze photos", _not_built_yet),
+    ("Analyze photos", analyze_photos),
     ("Review", review_photos),
 )
 
