@@ -113,6 +113,11 @@ class Store:
         )
         return _run(row) if row else None
 
+    def list_runs(self) -> list[Run]:
+        """Return every run, the one whose config changed last first."""
+        rows = self._all("SELECT * FROM runs ORDER BY updated_at DESC, id DESC")
+        return [_run(row) for row in rows]
+
     # Photos
 
     def save_photo(self, run_id: int, photo: Photo) -> None:

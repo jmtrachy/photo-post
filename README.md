@@ -28,9 +28,20 @@ uv run photopost run <folder>
 
 This starts a run on a folder of game photos. Run it again on the same folder to continue: it goes through every step again, picks up new or changed files, and reuses what it already knows about each photo.
 
+The first time, it asks about the game: your team, the kit colors of its field players, its keeper and the opponent, and the mode.
+
+- **Learning mode** has you review every photo.
+- **Get it done mode** also asks for two scores: photos below the first are culled without review, and photos above the second are kept without review.
+
+Press Enter to accept the answer in brackets, which comes from the last game you set up. Running the folder again shows its answers without asking. To change them:
+
+```bash
+uv run photopost run <folder> --setup
+```
+
 It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` subfolders, and ignores any other subfolder. Files with the same name are one photo, and a photo can have just one of the two. It then reads each photo's camera data, such as the capture time and shutter speed. Your photo files are only read, never changed.
 
-The setup questions, analysis and review aren't built yet.
+The analysis and review aren't built yet.
 
 `uv run photopost --version` shows the installed version.
 
@@ -44,6 +55,8 @@ auto_keep_threshold = 100       # keep without review above this score (0-100)
 team_shot_cutoff = 4            # this many identified players or more is a team shot
 data_dir = "~/photopost/data"  # where the tool keeps its own data
 ```
+
+The two thresholds are only the suggested answers the first time you choose get it done mode. After that, your last answers are suggested.
 
 ## Tests and linting
 
