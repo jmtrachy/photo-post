@@ -41,6 +41,7 @@ def test_fresh_database_is_created_and_migrated(tmp_path):
         "detections",
         "metrics",
         "flags",
+        "finished_checks",
         "machine_decisions",
         "human_decisions",
         "metric_corrections",
