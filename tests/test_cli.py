@@ -38,6 +38,16 @@ def questions(monkeypatch):
     return asked
 
 
+@pytest.fixture(autouse=True)
+def reviewed(monkeypatch):
+    """Replace the review page, which waits for Ctrl-C. Return the runs it got."""
+    runs = []
+    *others, (name, _) = cli.STEPS
+    review = (name, lambda store, run: runs.append(run.id))
+    monkeypatch.setattr(cli, "STEPS", (*others, review))
+    return runs
+
+
 def saved_runs(home):
     connection = sqlite3.connect(home / "photopost" / "data" / "photopost.db")
     rows = connection.execute("SELECT id, game_folder FROM runs ORDER BY id").fetchall()
@@ -64,8 +74,9 @@ def test_a_command_is_required(capsys):
     assert "usage: photopost" in capsys.readouterr().err
 
 
-def test_first_run_is_created_and_logs_each_step(home, game, capsys):
+def test_first_run_is_created_and_logs_each_step(home, game, reviewed, capsys):
     assert cli.main(["run", str(game)]) == 0
+    assert reviewed == [1]
 
     assert saved_runs(home) == [(1, str(game.resolve()))]
     output = capsys.readouterr().out

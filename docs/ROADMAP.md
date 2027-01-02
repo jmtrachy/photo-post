@@ -32,7 +32,7 @@ The basic viewer comes before detection, so each new check can be judged by eye 
 | 9 | [#9](https://github.com/jmtrachy/photo-post/issues/9) | ~~Spike: does the Z8 record the AF point in a readable form?~~ | [#8](https://github.com/jmtrachy/photo-post/issues/8) |
 | 10 | [#10](https://github.com/jmtrachy/photo-post/issues/10) | ~~Preview cache: downscaled working images per photo~~ | [#7](https://github.com/jmtrachy/photo-post/issues/7) |
 | 11 | [#11](https://github.com/jmtrachy/photo-post/issues/11) | ~~Setup questions at the start of a run~~ | [#3](https://github.com/jmtrachy/photo-post/issues/3), [#5](https://github.com/jmtrachy/photo-post/issues/5) |
-| 12 | [#74](https://github.com/jmtrachy/photo-post/issues/74) | Basic viewer: browse photos, keep and cull | [#8](https://github.com/jmtrachy/photo-post/issues/8), [#10](https://github.com/jmtrachy/photo-post/issues/10) |
+| 12 | [#74](https://github.com/jmtrachy/photo-post/issues/74) | ~~Basic viewer: browse photos, keep and cull~~ | [#8](https://github.com/jmtrachy/photo-post/issues/8), [#10](https://github.com/jmtrachy/photo-post/issues/10) |
 | 13 | [#12](https://github.com/jmtrachy/photo-post/issues/12) | Analysis pipeline framework | [#4](https://github.com/jmtrachy/photo-post/issues/4), [#10](https://github.com/jmtrachy/photo-post/issues/10) |
 | 14 | [#13](https://github.com/jmtrachy/photo-post/issues/13) | Person and ball detection | [#12](https://github.com/jmtrachy/photo-post/issues/12) |
 | 15 | [#14](https://github.com/jmtrachy/photo-post/issues/14) | Pose estimation per detected person | [#13](https://github.com/jmtrachy/photo-post/issues/13) |

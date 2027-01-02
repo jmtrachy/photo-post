@@ -36,6 +36,7 @@ class Store:
     def __init__(self, path: Path) -> None:
         """Open the database at `path`, creating or upgrading it if needed."""
         path = path.expanduser()
+        self.path = path
         self.data_dir = path.parent  # derived files, such as previews, go here too
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
