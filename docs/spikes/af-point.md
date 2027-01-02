@@ -27,7 +27,11 @@ All are in the Nikon maker notes. In every pair, the NEF and the JPG had the sam
 
 `AFAreaMode` appears twice, as "Dynamic" and as "Dynamic Area (S)". `AFPointsUsed` and `AFPoint` aren't recorded.
 
-`exif.py` runs exiftool with `-fast2`, which skips the maker notes, so these fields don't come back. `-fast` returns them. For the 20 sample files it took 0.20 s instead of 0.14 s.
+`exif.py` runs exiftool with `-fast2`, which skips the maker notes, so these fields don't come back. `-fast` returns them.
+
+`exif.py` also uses `-n`, which returns numbers instead of the text in the table: `AFCoordinatesAvailable` is 1, `AFAreaMode` 204, `SubjectDetection` 2, `FocusResult` 1, and `FocusDistance` has no unit (39.01…).
+
+Reading the maker notes is cheap. For the 20 sample files, `-fast` took 0.20 s and `-fast2` 0.14 s.
 
 The maker notes also number the bursts, which may help [#16](https://github.com/jmtrachy/photo-post/issues/16) (burst grouping): `BurstStartImageNumber` is the file number of the burst's first photo, and `BurstShotNumber` is the position within it.
 
@@ -41,7 +45,7 @@ width  = AFAreaWidth  / AFImageWidth
 height = AFAreaHeight / AFImageHeight
 ```
 
-Use it only when `AFCoordinatesAvailable` is Yes. Fractions work on a preview of any size.
+Use it only when `AFCoordinatesAvailable` is Yes (`1` with `-n`). Fractions work on a preview of any size.
 
 ## What the bursts show
 The area was in the exact center of all ten photos. Four were looked at with the area drawn on them:
