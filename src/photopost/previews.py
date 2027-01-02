@@ -5,7 +5,6 @@ Photo files are only ever read here. Previews are written to the data folder.
 
 import io
 import os
-import struct
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -32,15 +31,6 @@ TRANSPOSE = {
     7: Image.Transpose.TRANSVERSE,
     8: Image.Transpose.ROTATE_90,
 }
-
-# What Pillow raises for a damaged file.
-DAMAGED = (
-    OSError,
-    SyntaxError,
-    ValueError,
-    struct.error,
-    Image.DecompressionBombError,
-)
 
 
 class PreviewError(Exception):
@@ -147,7 +137,9 @@ def _render(
             output = io.BytesIO()
             preview.save(output, "JPEG", quality=QUALITY, icc_profile=profile)
             return output.getvalue()
-    except DAMAGED as error:
+    except _UnusableError:
+        raise
+    except Exception as error:  # Pillow raises many kinds for a damaged file
         reason = getattr(error, "strerror", None) or "the image is damaged"
         raise _UnusableError(reason) from error
 

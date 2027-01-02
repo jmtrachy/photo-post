@@ -204,7 +204,13 @@ def test_nef_without_a_usable_jpg(store, run, game, capsys):
 def test_damaged_photos_are_warned_about_and_tried_again(store, run, game, capsys):
     (game / "bad.JPG").write_bytes(b"not an image")
     (game / "cut.JPG").write_bytes(jpg_bytes()[:5000])
-    names = ("good.JPG", "bad.JPG", "cut.JPG", "missing.JPG")
+    # An orientation with too many values makes Pillow raise an IndexError.
+    tag = struct.pack(">HHI", previews.ORIENTATION_TAG, 3, 1)
+    photo = make_jpg(game / "exif.JPG", orientation=6).read_bytes()
+    assert tag in photo
+    too_many = struct.pack(">HHI", previews.ORIENTATION_TAG, 3, 3)
+    (game / "exif.JPG").write_bytes(photo.replace(tag, too_many))
+    names = ("good.JPG", "bad.JPG", "cut.JPG", "missing.JPG", "exif.JPG")
     make_jpg(game / "good.JPG")
     register(store, run, *({"jpg_path": game / name} for name in names))
     build_previews(store, run)
@@ -213,6 +219,7 @@ def test_damaged_photos_are_warned_about_and_tried_again(store, run, game, capsy
     assert "Built 1 photo\n" in output
     assert "no preview of bad.JPG: the image is damaged" in output
     assert "no preview of cut.JPG: the image is damaged" in output
+    assert "no preview of exif.JPG: the image is damaged" in output
     assert "no preview of missing.JPG: No such file or directory" in output
     assert not preview_path(store.data_dir, f"{1:064}").exists()
 
