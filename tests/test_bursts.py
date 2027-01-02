@@ -3,7 +3,9 @@ from pathlib import Path
 
 import pytest
 
+from photopost import cli
 from photopost.bursts import group_bursts, in_bursts
+from photopost.config import Settings
 from photopost.store import Photo, Store
 
 START = datetime(2026, 12, 19, 20, 26, 3, 420000)
@@ -68,3 +70,14 @@ def test_bursts_are_stored_in_shooting_order_and_regrouped(store, capsys):
     group_bursts(store, run, gap_seconds=0.75)
     assert store.list_bursts(run.id) == [list("0123456789")]
     assert "1 burst\n" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("gap", "bursts"), [(0.5, 2), (0.75, 1)])
+def test_command_uses_the_gap_setting(store, gap, bursts):
+    run = store.create_run(Path("/game"), {})
+    for photo in make_photos(SAMPLE):
+        store.save_photo(run.id, photo)
+
+    steps = dict(cli.steps(Settings(burst_gap_seconds=gap)))
+    steps["Group bursts"](store, run)
+    assert len(store.list_bursts(run.id)) == bursts
