@@ -1,6 +1,6 @@
 """Run checks over a run's photos and store what they find.
 
-To add a check, subclass `Check` and list it in `CHECKS`.
+To add a check, subclass `Check` and list it in `checks.py`.
 """
 
 import hashlib
@@ -80,19 +80,8 @@ class Check(ABC):
         """
 
 
-# Every check the app runs.
-CHECKS: tuple[Check, ...] = ()
-
-
-def analyze_photos(store: Store, run: Run) -> None:
-    """Run every check on the photos it hasn't finished yet."""
-    if not CHECKS:
-        say("There are no checks yet, skipping.")
-        return
-    run_checks(store, run, CHECKS)
-
-
 def run_checks(store: Store, run: Run, checks: Sequence[Check]) -> None:
+    """Run the checks on the photos each one hasn't finished yet."""
     checks = in_order(checks)
     versions = producer_versions(checks)
     photos = []
