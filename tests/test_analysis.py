@@ -4,7 +4,7 @@ from typing import ClassVar
 import pytest
 from PIL import Image, ImageStat
 
-from photopost import analysis, cli
+from photopost import analysis, checks, cli
 from photopost.analysis import (
     Check,
     Findings,
@@ -114,7 +114,7 @@ def test_example_metric_is_stored_for_every_photo(store, run, add_photo, capsys)
 def test_example_metric_runs_through_the_command(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setattr("builtins.input", lambda q: "" if "Mode" in q else "navy")
-    monkeypatch.setattr(analysis, "CHECKS", (Brightness(),))
+    monkeypatch.setattr(checks, "CHECKS", (Brightness(),))
     # The review page would open a browser and wait for Ctrl-C.
     review = ("Review", lambda store, run: None)
     monkeypatch.setattr(cli, "STEPS", (*cli.STEPS[:-1], review))

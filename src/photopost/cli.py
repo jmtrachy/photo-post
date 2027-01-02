@@ -10,7 +10,7 @@ from functools import partial
 from importlib.metadata import version
 from pathlib import Path
 
-from photopost.analysis import analyze_photos
+from photopost.checks import analyze_photos
 from photopost.config import ConfigError, Settings, load_settings
 from photopost.exif import ExifError, check_exiftool, read_camera_data
 from photopost.ingest import IngestError, ingest_photos
