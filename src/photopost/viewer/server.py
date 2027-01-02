@@ -75,6 +75,11 @@ class ViewerServer(ThreadingHTTPServer):
         self.run = run
         self.photos = store.list_photos(run.id)
         self.hashes = {photo.content_hash for photo in self.photos}
+        self.bursts = {
+            photo_hash: {"number": number, "position": position, "size": len(burst)}
+            for number, burst in enumerate(store.list_bursts(run.id), start=1)
+            for position, photo_hash in enumerate(burst, start=1)
+        }
         page = resources.files("photopost.viewer") / "page"
         self.page = {
             path: ((page / name).read_bytes(), content_type)
@@ -161,7 +166,11 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _photo_list(self) -> dict[str, Any]:
         with self.server.open_store() as store:
-            photos = [_photo_values(store, photo) for photo in self.server.photos]
+            photos = [
+                _photo_values(store, photo)
+                | {"burst": self.server.bursts.get(photo.content_hash)}
+                for photo in self.server.photos
+            ]
         return {"game": self.server.run.game_folder.name, "photos": photos}
 
     def _send_preview(self, photo_hash: str) -> None:

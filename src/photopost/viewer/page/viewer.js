@@ -112,10 +112,17 @@ function show() {
   element("name").textContent = photo.name;
   element("position").textContent =
     `${(current + 1).toLocaleString()} of ${photos.length.toLocaleString()}`;
+  showBurst(photo.burst);
   showDecision(photo);
   showCameraData(photo);
   preload();
   showImage(photo);
+}
+
+function showBurst(burst) {
+  element("burst").textContent = burst
+    ? `Burst ${burst.number.toLocaleString()}, photo ${burst.position} of ${burst.size}`
+    : "";
 }
 
 function showDecision(photo) {

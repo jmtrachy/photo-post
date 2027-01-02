@@ -41,7 +41,7 @@ Questions to answer before building, roughly in order of how much each answer ch
 - [x] **2b.** Max keepers per burst — always one, sometimes two?
   - **Answer:** For now, keep every good frame in a burst. No cap.
   - *Design notes:* Each frame is judged against the reject rules on its own merits, not only against its burst-mates. Bursts are still grouped and ranked: the ranking sets the order frames are shown in during review (best first), and the burst grouping lets the review tool collapse or expand a burst. Store a "near-duplicate of best frame" score so a cap (e.g. top N per burst) can be added later as a setting. Trade-off: the candidate pile will be bigger than with one per burst, which affects 2c and 6a.
-  - **Decided:** bursts are grouped by the camera's own burst numbers and the time between photos, without an AI model. Image embeddings are postponed until the taste model (9c) needs them, or until this grouping proves not good enough.
+  - **Decided:** bursts are grouped by capture time alone: a photo within **0.75 seconds** of the previous one joins its burst. The gap is a setting. In two whole games (1,994 photos) about 1 in 9 photos had none of the camera's own burst numbers, and time alone split none of the camera's bursts, so those numbers aren't used. Image embeddings are postponed until the taste model (9c) needs them, or until this grouping proves not good enough.
 - [x] **2c.** Typical keeper count out of ~1,500 (the target)
   - **Answer:** About 90–100 keepers per 1,500 (≈6–7%).
   - **Initial expectation:** v1 is a win if it accurately removes about 10% of the photos (≈150 per game). Evolve it from there.

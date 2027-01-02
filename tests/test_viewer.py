@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from photopost import cli
+from photopost.config import Settings
 from photopost.previews import preview_path
 from photopost.store import DUPLICATE, Decision, Exif, Photo, Source, Store
 from photopost.viewer import review_photos, server
@@ -120,8 +121,24 @@ def test_photos_are_listed_in_shooting_order_with_camera_data(viewer):
         "camera_model": None,
         "decision": None,
         "cull_reason": None,
+        "burst": None,
     }
     assert photos[1]["iso"] is None  # its camera data couldn't be read
+
+
+def test_photos_say_where_they_are_in_their_burst(store, run):
+    store.replace_bursts(run.id, "1", [[FIRST, SECOND], [THIRD]])
+    with ViewerServer(store, run) as viewer:
+        thread = threading.Thread(target=viewer.serve_forever, args=(0.01,))
+        thread.start()
+        photos = get_photos(viewer)
+        viewer.shutdown()
+        thread.join()
+    assert [photo["burst"] for photo in photos] == [
+        {"number": 1, "position": 1, "size": 2},
+        {"number": 1, "position": 2, "size": 2},
+        {"number": 2, "position": 1, "size": 1},
+    ]
 
 
 def test_preview_is_served_from_the_cache(viewer):
@@ -301,4 +318,4 @@ def test_review_step_opens_the_page_and_ends_with_ctrl_c(
 
 
 def test_review_is_the_last_step():
-    assert cli.STEPS[-1] == ("Review", review_photos)
+    assert cli.steps(Settings())[-1] == ("Review", review_photos)

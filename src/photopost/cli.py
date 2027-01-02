@@ -10,6 +10,7 @@ from functools import partial
 from importlib.metadata import version
 from pathlib import Path
 
+from photopost.bursts import group_bursts
 from photopost.checks import analyze_photos
 from photopost.config import ConfigError, Settings, load_settings
 from photopost.exif import ExifError, check_exiftool, read_camera_data
@@ -30,15 +31,22 @@ class CommandError(Exception):
 type Step = Callable[[Store, Run], None]
 
 
-# The steps after the setup questions. Every step runs again on resume, so each
-# must skip work that's already done.
-STEPS: tuple[tuple[str, Step], ...] = (
-    ("Ingest photos", ingest_photos),
-    ("Read camera data", read_camera_data),
-    ("Build previews", build_previews),
-    ("Analyze photos", analyze_photos),
-    ("Review", review_photos),
-)
+def steps(settings: Settings, *, change_setup: bool = False) -> list[tuple[str, Step]]:
+    """Return every step of a run, in order.
+
+    They all run again on resume, so each must skip work that's already done.
+    """
+    setup = partial(set_up_run, settings=settings, change=change_setup)
+    group = partial(group_bursts, gap_seconds=settings.burst_gap_seconds)
+    return [
+        ("Setup questions", setup),
+        ("Ingest photos", ingest_photos),
+        ("Read camera data", read_camera_data),
+        ("Group bursts", group),
+        ("Build previews", build_previews),
+        ("Analyze photos", analyze_photos),
+        ("Review", review_photos),
+    ]
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -46,8 +54,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = _parser().parse_args(arguments)
     try:
         settings = load_settings()
-        setup = partial(set_up_run, settings=settings, change=options.setup)
-        run_folder(options.folder, settings, [("Setup questions", setup), *STEPS])
+        all_steps = steps(settings, change_setup=options.setup)
+        run_folder(options.folder, settings, all_steps)
     except (
         CommandError,
         ConfigError,

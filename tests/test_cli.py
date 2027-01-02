@@ -42,9 +42,7 @@ def questions(monkeypatch):
 def reviewed(monkeypatch):
     """Replace the review page, which waits for Ctrl-C. Return the runs it got."""
     runs = []
-    *others, (name, _) = cli.STEPS
-    review = (name, lambda store, run: runs.append(run.id))
-    monkeypatch.setattr(cli, "STEPS", (*others, review))
+    monkeypatch.setattr(cli, "review_photos", lambda store, run: runs.append(run.id))
     return runs
 
 
@@ -82,13 +80,15 @@ def test_first_run_is_created_and_logs_each_step(home, game, reviewed, capsys):
     output = capsys.readouterr().out
     assert f"Started {game.resolve()}" in output
     for line in (
-        "[1/6] Setup questions",
-        "[2/6] Ingest photos",
+        "[1/7] Setup questions",
+        "[2/7] Ingest photos",
         "1 photo (JPG only)",
-        "[3/6] Read camera data",
-        "[4/6] Build previews",
-        "[5/6] Analyze photos",
-        "[6/6] Review",
+        "[3/7] Read camera data",
+        "[4/7] Group bursts",
+        "1 burst\n",
+        "[5/7] Build previews",
+        "[6/7] Analyze photos",
+        "[7/7] Review",
     ):
         assert line in output
 
@@ -105,7 +105,7 @@ def test_second_run_continues_the_first(home, game, questions, capsys):
     output = capsys.readouterr().out
     assert f"Continuing {game.resolve()}" in output
     assert "Opponent's kit: navy" in output
-    assert "[6/6] Review" in output
+    assert "[7/7] Review" in output
 
 
 def test_setup_option_asks_again(home, game, questions):
@@ -228,7 +228,8 @@ def test_locked_database_is_reported(home, game, monkeypatch, capsys):
 
 def test_database_is_kept_in_the_data_dir_setting(tmp_path, game):
     data_dir = tmp_path / "elsewhere"
-    cli.run_folder(game, Settings(data_dir=data_dir), cli.STEPS)
+    settings = Settings(data_dir=data_dir)
+    cli.run_folder(game, settings, cli.steps(settings))
     assert (data_dir / "photopost.db").is_file()
 
 
@@ -250,8 +251,9 @@ def test_interrupted_run_can_be_resumed(home, game, monkeypatch, capsys):
     def interrupt(store, run):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(cli, "STEPS", [("Ingest", interrupt)])
-    assert cli.main(["run", str(game)]) == 130
+    with monkeypatch.context() as patch:
+        patch.setattr(cli, "ingest_photos", interrupt)
+        assert cli.main(["run", str(game)]) == 130
     assert "Run the same command again" in capsys.readouterr().err
 
     cli.main(["run", str(game)])
