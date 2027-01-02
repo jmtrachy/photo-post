@@ -5,7 +5,8 @@ Questions to answer before building, roughly in order of how much each answer ch
 ## 1. Inputs and environment
 - [x] **1a.** Camera body/bodies and RAW format (CR3, NEF, ARW, …) — determines how embedded previews get extracted
   - **Answer:** Nikon Z8 (NEF), typically with a 70-200mm f/2.8 zoom.
-  - *Design notes:* Z8 bursts can be very dense (20+ fps), so burst grouping matters a lot. f/2.8 at the long end gives shallow depth of field, which makes subject-crop sharpness a strong signal. Nikon maker notes likely record the AF point; if exiftool exposes it for Z8 files, sharpness can be measured where the camera was focusing (to verify on real files).
+  - *Design notes:* Z8 bursts can be very dense (20+ fps), so burst grouping matters a lot. f/2.8 at the long end gives shallow depth of field, which makes subject-crop sharpness a strong signal.
+  - **Verified:** exiftool reads the Z8's AF point from both NEF and JPG. It shows where the camera was aiming, not what came out sharp, so it's only a clue to the primary subject and never rejects a photo on its own. Sharpness is measured on the subject, not at the AF point. See [`spikes/af-point.md`](spikes/af-point.md).
 - [x] **1b.** RAW only, or RAW+JPEG?
   - **Answer:** The tool will have access to both RAW (NEF) and Fine JPEG for each shot. Which one the software reads is still open.
   - **Decided:** some games are shot JPEG-only, so a photo may have no NEF. That's normal and isn't warned about.
