@@ -43,7 +43,19 @@ It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` 
 
 Previews are kept in `previews` inside the data folder (see [Settings](#settings)) and reused the next time. They take up roughly 1–3 GB per game.
 
-The analysis and review aren't built yet.
+Last, it opens a page in your browser to review the photos, one at a time in shooting order. It starts at the first photo without a decision. Use the keyboard:
+
+| Key | Action |
+|---|---|
+| `K` | Keep |
+| `X` | Cull |
+| `D` | Cull as duplicate: a good photo, but a similar one is better |
+| `U` | Undo: go back to the last photo you marked and clear its decision |
+| `→` `←` | Next and previous photo |
+
+Each decision is saved right away, and marking a photo only records the decision. Nothing is moved, copied or deleted. Press Ctrl-C in the terminal when you're finished, and run the same command again to continue later. The page is only available on your Mac, while the command is running.
+
+The analysis isn't built yet.
 
 `uv run photopost --version` shows the installed version.
 

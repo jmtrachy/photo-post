@@ -16,6 +16,7 @@ from photopost.ingest import IngestError, ingest_photos
 from photopost.previews import PreviewError, build_previews
 from photopost.setup import SetupError, set_up_run
 from photopost.store import Run, Store, StoreError
+from photopost.viewer import review_photos
 
 DATABASE_NAME = "photopost.db"  # inside the data_dir setting
 MAX_PATH_BYTES = 1024  # the buffer size macOS needs for F_GETPATH
@@ -39,7 +40,7 @@ STEPS: tuple[tuple[str, Step], ...] = (
     ("Read camera data", read_camera_data),
     ("Build previews", build_previews),
     ("Analyze photos", _not_built_yet),
-    ("Review", _not_built_yet),
+    ("Review", review_photos),
 )
 
 

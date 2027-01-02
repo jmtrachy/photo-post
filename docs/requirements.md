@@ -121,6 +121,7 @@ Questions to answer before building, roughly in order of how much each answer ch
   - Per photo: EXIF (time, shutter, aperture, ISO, AF point if available), burst ID and rank within burst, detected people/ball/pose, result of each check, quality score and its parts, reject flags, rules/model version, and **user decision + overrides with timestamp**.
   - The derived cache from 1c (previews, embeddings) sits next to it.
 - **7d. Preview/review UI.** Leaning toward a local UI: either a backend served on localhost and viewed in a browser, or a native Mac app, depending on 7f. Nothing leaves the Mac (see 1c). Proposed features:
+  - **Decided:** a local web page, served on 127.0.0.1 by the Review step of `photopost run` until Ctrl-C is pressed. It uses Python's built-in web server, and refuses requests from other websites.
   - Grid sorted by score; bursts collapsible, best frame first.
   - Click/hover a photo: score breakdown, reject reasons, plus **overlays** (subject box, AF point, sharpness heat map, pose skeleton) so you can *see* why. This is what makes the trust phase fast.
   - Filter by reject reason (e.g. "show everything flagged `focus_behind_subject`").
