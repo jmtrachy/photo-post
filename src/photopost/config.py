@@ -1,5 +1,6 @@
 """Global settings and the configuration of a single run."""
 
+import math
 import tomllib
 from dataclasses import asdict, dataclass, fields
 from enum import StrEnum
@@ -9,12 +10,14 @@ from typing import Any, Self
 # Every score and threshold is on this scale.
 MIN_SCORE = 0
 MAX_SCORE = 100
+MAX_GAP_SECONDS = 60
 
 # Defaults, used for anything the settings file doesn't override.
 DEFAULT_CONFIG_PATH = Path("~/photopost/config.toml")
 DEFAULT_DATA_DIR = Path("~/photopost/data")
 DEFAULT_AUTO_CULL_THRESHOLD = 0  # cull without review below this score
 DEFAULT_AUTO_KEEP_THRESHOLD = 100  # keep without review above this score
+DEFAULT_BURST_GAP_SECONDS = 0.75  # photos at most this far apart are one burst
 DEFAULT_TEAM_SHOT_CUTOFF = 4  # this many identified players or more is a team shot
 
 
@@ -34,6 +37,7 @@ class Settings:
     auto_cull_threshold: int = DEFAULT_AUTO_CULL_THRESHOLD
     auto_keep_threshold: int = DEFAULT_AUTO_KEEP_THRESHOLD
     team_shot_cutoff: int = DEFAULT_TEAM_SHOT_CUTOFF
+    burst_gap_seconds: float = DEFAULT_BURST_GAP_SECONDS
     data_dir: Path = DEFAULT_DATA_DIR
 
     def __post_init__(self) -> None:
@@ -43,6 +47,7 @@ class Settings:
             raise ConfigError(
                 f"team_shot_cutoff must be at least 2, got {self.team_shot_cutoff}"
             )
+        _check_seconds("burst_gap_seconds", self.burst_gap_seconds)
         data_dir = _to_path("data_dir", self.data_dir)
         if not data_dir.is_absolute():
             raise ConfigError(
@@ -138,6 +143,15 @@ def _build[T](cls: type[T], data: dict[str, Any]) -> T:
 def _check_int(name: str, value: Any) -> None:
     if not isinstance(value, int) or isinstance(value, bool):
         raise ConfigError(f"{name} must be a whole number, got {value!r}")
+
+
+def _check_seconds(name: str, value: Any) -> None:
+    if not isinstance(value, int | float) or isinstance(value, bool):
+        raise ConfigError(f"{name} must be a number, got {value!r}")
+    if not (math.isfinite(value) and 0 < value <= MAX_GAP_SECONDS):
+        raise ConfigError(
+            f"{name} must be more than 0 and at most {MAX_GAP_SECONDS}, got {value}"
+        )
 
 
 def _check_band(auto_cull: Any, auto_keep: Any) -> None:

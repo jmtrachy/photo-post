@@ -39,11 +39,11 @@ Press Enter to accept the answer in brackets, which comes from the last game you
 uv run photopost run <folder> --setup
 ```
 
-It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` subfolders, and ignores any other subfolder. Files with the same name are one photo, and a photo can have just one of the two. It then reads each photo's camera data, such as the capture time and shutter speed, and builds a smaller preview of each photo. Your photo files are only read, never changed.
+It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` subfolders, and ignores any other subfolder. Files with the same name are one photo, and a photo can have just one of the two. It then reads each photo's camera data, such as the capture time and shutter speed, groups photos taken within 0.75 seconds of each other into bursts, and builds a smaller preview of each photo. Your photo files are only read, never changed.
 
 Previews are kept in `previews` inside the data folder (see [Settings](#settings)) and reused the next time. They take up roughly 1–3 GB per game.
 
-Last, it opens a page in your browser to review the photos, one at a time in shooting order. It starts at the first photo without a decision. Use the keyboard:
+Last, it opens a page in your browser to review the photos, one at a time in shooting order. It starts at the first photo without a decision, and shows which burst each photo belongs to. Use the keyboard:
 
 | Key | Action |
 |---|---|
@@ -67,10 +67,13 @@ Settings are optional. To change any, create `~/photopost/config.toml`. These ar
 auto_cull_threshold = 0         # cull without review below this score (0-100)
 auto_keep_threshold = 100       # keep without review above this score (0-100)
 team_shot_cutoff = 4            # this many identified players or more is a team shot
+burst_gap_seconds = 0.75        # photos at most this far apart are one burst
 data_dir = "~/photopost/data"  # where the tool keeps its own data
 ```
 
 The two thresholds are only the suggested answers the first time you choose get it done mode. After that, your last answers are suggested.
+
+Bursts are worked out again on every run, so a new `burst_gap_seconds` applies the next time you run a game. Raise it if one play is split into several bursts, and lower it if separate plays end up in one.
 
 ## Tests and linting
 

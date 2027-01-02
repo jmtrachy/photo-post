@@ -116,8 +116,7 @@ def test_example_metric_runs_through_the_command(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("builtins.input", lambda q: "" if "Mode" in q else "navy")
     monkeypatch.setattr(checks, "CHECKS", (Brightness(),))
     # The review page would open a browser and wait for Ctrl-C.
-    review = ("Review", lambda store, run: None)
-    monkeypatch.setattr(cli, "STEPS", (*cli.STEPS[:-1], review))
+    monkeypatch.setattr(cli, "review_photos", lambda store, run: None)
     game = tmp_path / "game"
     game.mkdir()
     Image.new("RGB", (60, 40), "white").save(game / "DSC_0001.JPG")

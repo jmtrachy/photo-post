@@ -36,7 +36,7 @@ The basic viewer comes before detection, so each new check can be judged by eye 
 | 13 | [#12](https://github.com/jmtrachy/photo-post/issues/12) | ~~Analysis pipeline framework~~ | [#4](https://github.com/jmtrachy/photo-post/issues/4), [#10](https://github.com/jmtrachy/photo-post/issues/10) |
 | 14 | [#13](https://github.com/jmtrachy/photo-post/issues/13) | Person and ball detection | [#12](https://github.com/jmtrachy/photo-post/issues/12) |
 | 15 | [#14](https://github.com/jmtrachy/photo-post/issues/14) | Pose estimation per detected person | [#13](https://github.com/jmtrachy/photo-post/issues/13) |
-| 16 | [#16](https://github.com/jmtrachy/photo-post/issues/16) | Burst grouping | [#8](https://github.com/jmtrachy/photo-post/issues/8) |
+| 16 | [#16](https://github.com/jmtrachy/photo-post/issues/16) | ~~Burst grouping~~ | [#8](https://github.com/jmtrachy/photo-post/issues/8) |
 | 17 | [#17](https://github.com/jmtrachy/photo-post/issues/17) | Primary-subject selection | [#13](https://github.com/jmtrachy/photo-post/issues/13), [#16](https://github.com/jmtrachy/photo-post/issues/16) |
 | 18 | [#18](https://github.com/jmtrachy/photo-post/issues/18) | Metric: subject sharpness | [#17](https://github.com/jmtrachy/photo-post/issues/17) |
 | 19 | [#19](https://github.com/jmtrachy/photo-post/issues/19) | Reject check: focus landed in front of or behind the primary subject | [#18](https://github.com/jmtrachy/photo-post/issues/18) |

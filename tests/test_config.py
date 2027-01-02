@@ -41,6 +41,7 @@ def test_defaults_when_no_file_exists(home):
     assert settings.auto_cull_threshold == 0
     assert settings.auto_keep_threshold == 100
     assert settings.team_shot_cutoff == 4
+    assert settings.burst_gap_seconds == 0.75
     assert settings.data_dir == home / "photopost" / "data"
     assert list(home.iterdir()) == []
 
@@ -61,12 +62,14 @@ def test_file_overrides_every_setting(config_file, home):
         "auto_cull_threshold = 10\n"
         "auto_keep_threshold = 90\n"
         "team_shot_cutoff = 5\n"
+        "burst_gap_seconds = 1\n"
         'data_dir = "~/photo data"\n'
     )
     assert load_settings(config_file) == Settings(
         auto_cull_threshold=10,
         auto_keep_threshold=90,
         team_shot_cutoff=5,
+        burst_gap_seconds=1,
         data_dir=home / "photo data",
     )
 
@@ -90,6 +93,11 @@ def test_partial_file_keeps_other_defaults(config_file):
         ),
         ("team_shot_cutoff = 1", "team_shot_cutoff must be at least 2"),
         ('team_shot_cutoff = "4"', "team_shot_cutoff must be a whole number"),
+        ("burst_gap_seconds = 0", "burst_gap_seconds must be more than 0"),
+        ("burst_gap_seconds = nan", "burst_gap_seconds must be more than 0"),
+        ("burst_gap_seconds = 61", "at most 60"),
+        ("burst_gap_seconds = true", "burst_gap_seconds must be a number"),
+        ('burst_gap_seconds = "1"', "burst_gap_seconds must be a number"),
         ('data_dir = ""', "data_dir must be a path"),
         ("data_dir = 5", "data_dir must be a path"),
         ('data_dir = "relative/data"', "data_dir must be an absolute path"),
