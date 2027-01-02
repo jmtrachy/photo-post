@@ -26,6 +26,7 @@ def make_run(**overrides):
         "team_name": "MTA U16 Girls",
         "field_kit_color": "navy",
         "keeper_kit_color": "yellow",
+        "opponent_kit_color": "white",
         "mode": Mode.GET_IT_DONE,
     }
     return RunConfig(**(options | overrides))
@@ -146,6 +147,7 @@ def test_run_config_normalizes_input(home, tmp_path, monkeypatch):
         ({"team_name": "  "}, "team_name must be text"),
         ({"field_kit_color": ""}, "field_kit_color must be text"),
         ({"keeper_kit_color": None}, "keeper_kit_color must be text"),
+        ({"opponent_kit_color": ""}, "opponent_kit_color must be text"),
         ({"mode": "fast"}, "mode must be one of: learning, get_it_done"),
         ({"auto_cull_threshold": -1}, "auto_cull_threshold must be from"),
         ({"auto_keep_threshold": 101}, "auto_keep_threshold must be from"),

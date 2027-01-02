@@ -6,12 +6,14 @@ import os
 import sqlite3
 import sys
 from collections.abc import Callable, Sequence
+from functools import partial
 from importlib.metadata import version
 from pathlib import Path
 
 from photopost.config import ConfigError, Settings, load_settings
 from photopost.exif import ExifError, check_exiftool, read_camera_data
 from photopost.ingest import IngestError, ingest_photos
+from photopost.setup import SetupError, set_up_run
 from photopost.store import Run, Store, StoreError
 
 DATABASE_NAME = "photopost.db"  # inside the data_dir setting
@@ -29,9 +31,9 @@ def _not_built_yet(store: Store, run: Run) -> None:
     print("      Not built yet, skipping.")
 
 
-# Every step runs again on resume, so each must skip work that's already done.
+# The steps after the setup questions. Every step runs again on resume, so each
+# must skip work that's already done.
 STEPS: tuple[tuple[str, Step], ...] = (
-    ("Setup questions", _not_built_yet),
     ("Ingest photos", ingest_photos),
     ("Read camera data", read_camera_data),
     ("Analyze photos", _not_built_yet),
@@ -43,8 +45,17 @@ def main(arguments: Sequence[str] | None = None) -> int:
     """Run the command line and return the exit code."""
     options = _parser().parse_args(arguments)
     try:
-        run_folder(options.folder, load_settings(), STEPS)
-    except (CommandError, ConfigError, ExifError, IngestError, StoreError) as error:
+        settings = load_settings()
+        setup = partial(set_up_run, settings=settings, change=options.setup)
+        run_folder(options.folder, settings, [("Setup questions", setup), *STEPS])
+    except (
+        CommandError,
+        ConfigError,
+        ExifError,
+        IngestError,
+        SetupError,
+        StoreError,
+    ) as error:
         print(f"photopost: {error}", file=sys.stderr)
         return 1
     except sqlite3.OperationalError as error:  # locked by another program, disk full
@@ -128,4 +139,9 @@ def _parser() -> argparse.ArgumentParser:
         description="Start a run on a game folder, or resume the one it has.",
     )
     run.add_argument("folder", type=_folder, help="the folder with the game's photos")
+    run.add_argument(
+        "--setup",
+        action="store_true",
+        help="ask the setup questions again, to change a game's answers",
+    )
     return parser

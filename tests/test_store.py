@@ -105,6 +105,13 @@ def test_find_run_returns_the_latest_for_the_folder(store, run):
     assert store.find_run(Path("/games/unknown")) is None
 
 
+def test_runs_are_listed_with_the_last_changed_first(store, run):
+    second = store.create_run(Path("/games/second"), {})
+    third = store.create_run(Path("/games/third"), {})
+    store.update_run_config(run.id, {"mode": "learning"})
+    assert [r.id for r in store.list_runs()] == [run.id, third.id, second.id]
+
+
 def test_data_survives_reopening(db_path):
     with Store(db_path) as store:
         run = store.create_run(GAME, {})
