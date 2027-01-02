@@ -144,6 +144,7 @@ Questions to answer before building, roughly in order of how much each answer ch
 - **8b. Analyze:** The tool runs its initial analysis over the folder.
   - **Decided:** each check has a version, and its results are kept until that version changes. Then it and every check that uses its results are redone, and nothing else. Older versions' results are kept, so they can be compared.
   - **Decided:** a check's flags are for review only, unless the check declares that they can reject a photo.
+  - **Decided:** people and the ball are found with YOLO26 (size l, 1280px) from the `ultralytics` package, with its usage statistics turned off. Models are downloaded once, into the data folder. The package's license is AGPL-3.0, which matters if the tool is ever shared. See [`spikes/detection-model.md`](spikes/detection-model.md).
   - **Decided:** a photo that a check fails on is reported and tried again on the next run. The other photos carry on.
 - **8b-ii. Auto-decide band:** A setting (asked at setup, remembered between runs) with two thresholds: below the **auto-cull** score a photo is culled without review, above the **auto-keep** score it's kept without review (e.g. <10 cull, >90 keep). Only photos in between go to review.
   - **Plan:** Start at **0 / 100** (review everything) for the first games, then tighten the band as trust grows.

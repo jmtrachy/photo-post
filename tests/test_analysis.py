@@ -13,6 +13,7 @@ from photopost.analysis import (
     producer_versions,
     run_checks,
 )
+from photopost.models import ModelError
 from photopost.previews import preview_path
 from photopost.store import Box, Detection, Metric, Photo, Store
 
@@ -109,6 +110,28 @@ def test_example_metric_is_stored_for_every_photo(store, run, add_photo, capsys)
     [dark] = store.list_metrics("dark")
     assert (dark.score, dark.passed) == (0, False)
     assert "brightness: 2 photos" in capsys.readouterr().out
+
+
+def test_check_is_prepared_only_when_there_is_work(store, run, photos):
+    prepared = []
+    check = Fake(prepare=prepared.append)
+    run_checks(store, run, [check])
+    assert prepared == [store.data_dir]
+    run_checks(store, run, [check])
+    assert len(prepared) == 1
+
+
+def test_check_that_cant_be_prepared_is_skipped_with_those_that_need_it(
+    store, run, photos, capsys
+):
+    def fail(_):
+        raise ModelError("offline")
+
+    broken, dependent = Fake("broken", prepare=fail), Fake("next", needs=["broken"])
+    other = Fake("other")
+    run_checks(store, run, [broken, dependent, other])
+    assert (broken.seen, dependent.seen, other.seen) == ([], [], photos)
+    assert "skipped broken. offline" in capsys.readouterr().out
 
 
 def test_example_metric_runs_through_the_command(tmp_path, monkeypatch, capsys):

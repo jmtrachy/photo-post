@@ -13,6 +13,7 @@ from itertools import batched
 from pathlib import Path
 from types import MappingProxyType
 
+from photopost.models import ModelError
 from photopost.previews import preview_path
 from photopost.store import Detection, Metric, Photo, Run, Store
 from photopost.terminal import count_photos, say, shortened
@@ -71,6 +72,13 @@ class Check(ABC):
     reject_reasons: frozenset[str] = frozenset()  # flags that may reject a photo
     batch_size: int = 16
 
+    def prepare(self, data_dir: Path) -> None:
+        """Load what the check needs, such as a model. Called before `run`.
+
+        It's only called if there are photos to check, so this can be slow. Raise
+        `ModelError` to skip the check, and those that need it, until the next run.
+        """
+
     @abstractmethod
     def run(self, photos: Sequence[CheckInput]) -> Sequence[Findings]:
         """Return the findings for each photo, in the same order.
@@ -106,6 +114,12 @@ def run_checks(store: Store, run: Run, checks: Sequence[Check]) -> None:
         ]
         if todo:
             nothing_new = False
+            try:
+                check.prepare(store.data_dir)
+            except ModelError as error:
+                # Reviewing works without it. The next run tries again.
+                say(f"Warning: skipped {check.name}. {error}")
+                continue
             done |= _run_check(store, check, versions, todo)
 
     if nothing_new:

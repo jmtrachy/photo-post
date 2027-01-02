@@ -55,7 +55,11 @@ Last, it opens a page in your browser to review the photos, one at a time in sho
 
 Each decision is saved right away, and marking a photo only records the decision. Nothing is moved, copied or deleted. Press Ctrl-C in the terminal when you're finished, and run the same command again to continue later. The page is only available on your Mac, while the command is running.
 
-The step that analyzes photos has one check so far: exposure. It flags photos that look too dark, too bright or blown out to white. A flag only asks for a look and never culls a photo, because a dark JPG may be fine once its NEF is edited. Flags are stored, but the review page doesn't show them yet.
+The step that analyzes photos has two checks so far.
+
+**Exposure** flags photos that look too dark, too bright or blown out to white. A flag only asks for a look and never culls a photo, because a dark JPG may be fine once its NEF is edited. Flags are stored, but the review page doesn't show them yet.
+
+**People and the ball** are found in each photo, for later checks to use. The review page doesn't show them yet, but you can [draw them on copies](#checking-what-was-found). The first time, this downloads a 53 MB model into `models` inside the data folder, so it needs an internet connection. Without one, it's skipped until the next run. After that it works offline.
 
 `uv run photopost --version` shows the installed version.
 
@@ -74,6 +78,16 @@ data_dir = "~/photopost/data"  # where the tool keeps its own data
 The two thresholds are only the suggested answers the first time you choose get it done mode. After that, your last answers are suggested.
 
 Bursts are worked out again on every run, so a new `burst_gap_seconds` applies the next time you run a game. Raise it if one play is split into several bursts, and lower it if separate plays end up in one.
+
+## Checking what was found
+
+To see the people and balls it found in a game, draw the boxes on copies of its previews. Give a new folder for the copies:
+
+```bash
+uv run tools/draw_detections.py <folder> <new folder>
+```
+
+People are red, balls are yellow, and boxes it's unsure about are gray.
 
 ## Tests and linting
 
