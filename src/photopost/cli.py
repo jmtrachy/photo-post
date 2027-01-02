@@ -13,6 +13,7 @@ from pathlib import Path
 from photopost.config import ConfigError, Settings, load_settings
 from photopost.exif import ExifError, check_exiftool, read_camera_data
 from photopost.ingest import IngestError, ingest_photos
+from photopost.previews import PreviewError, build_previews
 from photopost.setup import SetupError, set_up_run
 from photopost.store import Run, Store, StoreError
 
@@ -36,6 +37,7 @@ def _not_built_yet(store: Store, run: Run) -> None:
 STEPS: tuple[tuple[str, Step], ...] = (
     ("Ingest photos", ingest_photos),
     ("Read camera data", read_camera_data),
+    ("Build previews", build_previews),
     ("Analyze photos", _not_built_yet),
     ("Review", _not_built_yet),
 )
@@ -53,6 +55,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         ConfigError,
         ExifError,
         IngestError,
+        PreviewError,
         SetupError,
         StoreError,
     ) as error:

@@ -3,6 +3,7 @@
 Photo files are only ever read here.
 """
 
+import binascii
 import json
 import math
 import re
@@ -38,6 +39,14 @@ COMMAND = (
     "-EXIF:Orientation",
     "-ImageWidth",
     "-ImageHeight",
+)
+EMBEDDED_JPG_OPTIONS = (
+    *("-config", ""),
+    "-json",
+    "-b",  # the images themselves, as base64
+    "-a",  # all of them, even if several have the same name
+    "-G1",  # which then need the group to tell them apart
+    "-Preview:All",
 )
 
 
@@ -111,11 +120,30 @@ def _read_batch(
 
 def read_files(paths: list[Path]) -> dict[Path, CameraData]:
     """Read several files at once, leaving out any that aren't readable images."""
+    return {
+        Path(entry["SourceFile"]): _camera_data(entry)
+        for entry in _run_exiftool([*COMMAND, *map(str, paths)])
+        if "ImageWidth" in entry
+    }
+
+
+def read_embedded_jpg(path: Path) -> bytes | None:
+    """Return the largest JPG inside a NEF, or None if there isn't one."""
+    command = [COMMAND[0], *EMBEDDED_JPG_OPTIONS, str(path)]
+    images = [
+        binascii.a2b_base64(value.removeprefix("base64:"))
+        for entry in _run_exiftool(command)
+        for value in entry.values()
+        if isinstance(value, str) and value.startswith("base64:")
+    ]
+    return max(images, key=len, default=None)
+
+
+def _run_exiftool(command: list[str]) -> list[dict[str, Any]]:
+    """Return what it found in each file, leaving out files it can't read."""
     try:
         # The paths are absolute, so none can be mistaken for an option.
-        result = subprocess.run(
-            [*COMMAND, *map(str, paths)], capture_output=True, check=False
-        )
+        result = subprocess.run(command, capture_output=True, check=False)
     except OSError as error:
         raise ExifError(f"Can't run exiftool: {error}") from error
     # It exits with 1 if any file failed, and prints nothing if all of them did.
@@ -123,16 +151,11 @@ def read_files(paths: list[Path]) -> dict[Path, CameraData]:
         problem = result.stderr.decode(errors="replace").strip()
         raise ExifError(f"exiftool failed: {problem or result.returncode}")
     if not result.stdout.strip():
-        return {}
+        return []
     try:
-        entries = json.loads(result.stdout.decode(errors="replace"))
+        return json.loads(result.stdout.decode(errors="replace"))
     except json.JSONDecodeError as error:
         raise ExifError(f"Can't understand exiftool's output: {error}") from error
-    return {
-        Path(entry["SourceFile"]): _camera_data(entry)
-        for entry in entries
-        if "ImageWidth" in entry
-    }
 
 
 def _camera_data(entry: dict[str, Any]) -> CameraData:

@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Cull, score and name post-game soccer photos, locally on a Mac"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pillow>=13.1.0",
+]
 
 [project.scripts]
 photopost = "photopost.cli:main"

@@ -39,7 +39,9 @@ Press Enter to accept the answer in brackets, which comes from the last game you
 uv run photopost run <folder> --setup
 ```
 
-It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` subfolders, and ignores any other subfolder. Files with the same name are one photo, and a photo can have just one of the two. It then reads each photo's camera data, such as the capture time and shutter speed. Your photo files are only read, never changed.
+It finds the `.NEF` and `.JPG` files in the folder and in its `NEFs` and `JPGs` subfolders, and ignores any other subfolder. Files with the same name are one photo, and a photo can have just one of the two. It then reads each photo's camera data, such as the capture time and shutter speed, and builds a smaller preview of each photo. Your photo files are only read, never changed.
+
+Previews are kept in `previews` inside the data folder (see [Settings](#settings)) and reused the next time. They take up roughly 1–3 GB per game.
 
 The analysis and review aren't built yet.
 
